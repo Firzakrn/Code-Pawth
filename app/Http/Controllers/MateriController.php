@@ -72,7 +72,15 @@ class MateriController extends Controller
         $flashcardMaterial = $this->findMaterial($materials, 'flashcard', $levelId);
         $flowchartMaterial = $this->findMaterial($materials, 'flowchart', $levelId);
         $codingMaterial = $this->findMaterial($materials, 'coding', $levelId);
-        $demoDeck = $this->makeFlashcardDeck($flashcardMaterial);
+
+        // Materi bawaan selalu tersedia tanpa harus membuat kelas DEMOPWT.
+        // Bila ada materi demo yang valid di database, gunakan sebagai override.
+        $freeDeck = config('codepawth_free_decks.' . $jenjang . '-' . $levelId);
+        $demoDeck = $flashcardMaterial
+            ? $this->makeFlashcardDeck($flashcardMaterial)
+            : ($freeDeck ?? ['levelTitle' => 'Materi Belajar Mandiri', 'items' => []]);
+
+        abort_if(empty($demoDeck['items']), 404, 'Materi level ini belum tersedia.');
         $flowchartChallenge = $this->makeFlowchartChallenge($flowchartMaterial);
         $codingMaterialData = $codingMaterial?->content;
 
@@ -80,10 +88,11 @@ class MateriController extends Controller
             $codingMaterialData['outputRule'] = $this->codingOutputRule($codingMaterialData);
         }
 
+        $isAdvanced = in_array($jenjang, ['SMP', 'SMA'], true);
         $demoContentAvailable = match ($type) {
             'flashcard', 'evaluasi' => count($demoDeck['items']) > 0,
-            'flowchart' => $flowchartChallenge !== null,
-            'coding' => $codingMaterial !== null,
+            'flowchart' => $flowchartChallenge !== null || $isAdvanced,
+            'coding' => $codingMaterial !== null || $isAdvanced,
             default => false,
         };
 
@@ -97,6 +106,7 @@ class MateriController extends Controller
             'demoHasFlowchart' => $flowchartChallenge !== null,
             'demoHasCoding' => $codingMaterial !== null,
             'demoDeck' => $demoDeck,
+            'teacherDeck' => $demoDeck, // layout + evaluasi memakai pasangan kartu yang sama
             'flowchartChallenge' => $flowchartChallenge,
             'codingMaterial' => $codingMaterialData,
             'canSaveProgress' => Auth::user()?->isStudent() ?? false,
@@ -118,42 +128,39 @@ class MateriController extends Controller
     private function makeFlashcardDeck(?LearningMaterial $material): array
     {
         if (!$material) {
-            return [
-                'levelTitle' => self::DEMO_CLASS_NAME,
-                'items' => [],
-            ];
+            return ['levelTitle' => self::DEMO_CLASS_NAME, 'items' => []];
         }
 
         $items = [];
-
-        foreach ($material->content['cards'] as $card) {
-            $pairId = (int) $card['pair_id'];
+        foreach (($material->content['cards'] ?? []) as $index => $card) {
+            $pairId = (int) ($card['pair_id'] ?? ($index + 1));
+            $icon = (string) ($card['iconKey'] ?? $card['icon'] ?? 'text');
+            $frontTitle = (string) ($card['front_judul'] ?? $card['label'] ?? 'Konsep Dasar');
+            $mascot = (string) ($card['mascot'] ?? 'mascot_dashboard.png');
 
             $items[] = [
                 'id' => $pairId * 2 - 1,
                 'pair_id' => $pairId,
                 'kategori' => 'front',
-                'judul' => $card['front_judul'],
-                'main_materi' => $card['front_main_materi'],
-                'isi_materi' => $card['front_isi_materi'],
-                'iconKey' => $card['iconKey'] ?? 'default',
+                'judul' => $frontTitle,
+                'main_materi' => (string) ($card['front_main_materi'] ?? $card['front_note'] ?? ''),
+                'isi_materi' => (string) ($card['front_isi_materi'] ?? $card['front'] ?? ''),
+                'iconKey' => $icon,
+                'mascot' => $mascot,
             ];
-
             $items[] = [
                 'id' => $pairId * 2,
                 'pair_id' => $pairId,
                 'kategori' => 'back',
-                'judul' => $card['back_judul'],
-                'main_materi' => $card['back_main_materi'],
-                'isi_materi' => $card['back_isi_materi'],
-                'iconKey' => $card['iconKey'] ?? 'default',
+                'judul' => (string) ($card['back_judul'] ?? 'Penjelasan Kartu'),
+                'main_materi' => (string) ($card['back_main_materi'] ?? $card['back_note'] ?? ''),
+                'isi_materi' => (string) ($card['back_isi_materi'] ?? $card['back'] ?? ''),
+                'iconKey' => $icon,
+                'mascot' => $mascot,
             ];
         }
 
-        return [
-            'levelTitle' => $material->title,
-            'items' => $items,
-        ];
+        return ['levelTitle' => $material->title, 'items' => $items];
     }
 
     private function makeFlowchartChallenge(?LearningMaterial $material): ?array
@@ -204,44 +211,42 @@ class MateriController extends Controller
 
     public function levelView(): View
     {
-       $user = Auth::user();
-$canSaveProgress = $user !== null && $user->role === 'murid';
-        $demoClass = LearningClass::query()
-            ->where('join_code', self::DEMO_CLASS_CODE)
-            ->first();
+        $user = Auth::user();
+        $canSaveProgress = $user !== null && $user->role === 'murid';
 
-        $materials = $demoClass
-            ? LearningMaterial::query()
-                ->where('learning_class_id', $demoClass->id)
-                ->where('status', 'published')
-                ->whereIn('type', ['flashcard', 'flowchart', 'coding'])
-                ->get()
-            : new Collection();
-
+        // Sumber utama level gratis: katalog bawaan yang sama dengan halaman Flashcard.
+        // Tidak bergantung pada adanya Guru, kelas, atau isi tabel learning_materials.
         $demoLevels = [];
-
-        foreach ($materials->where('type', 'flashcard') as $material) {
-            $jenjang = strtoupper($material->level);
-            $levelId = (int) ($material->content['level_id'] ?? 0);
-            $cards = $material->content['cards'] ?? [];
-            $levelMaterials = $materials->where('level', $jenjang);
-            $availableTypes = ['Flashcard'];
-
-            foreach (['flowchart', 'coding'] as $type) {
-                if ($this->findMaterial($levelMaterials, $type, $levelId)) {
-                    $availableTypes[] = ucfirst($type);
-                }
+        foreach (config('codepawth_free_decks', []) as $key => $deck) {
+            if (!preg_match('/^(SD|SMP|SMA)-(\d+)$/', (string) $key, $matches)) {
+                continue;
             }
+
+            $jenjang = $matches[1];
+            $levelId = (int) $matches[2];
+            $cards = array_values(array_filter(
+                $deck['items'] ?? [],
+                static fn (array $item): bool => ($item['kategori'] ?? '') === 'front'
+            ));
+
+            if (count($cards) === 0) {
+                continue;
+            }
+
+            $isAdvanced = in_array($jenjang, ['SMP', 'SMA'], true);
+            $steps = $isAdvanced
+                ? 'Flashcard + Flowchart + Coding + Evaluasi'
+                : 'Flashcard + Evaluasi';
 
             $demoLevels[$jenjang][] = [
                 'id' => $levelId,
-                'language' => 'Materi: ' . implode(' + ', $availableTypes),
-                'title' => $material->title,
-                'description' => 'Materi demo berisi ' . count($cards) . ' pasangan kartu flashcard.',
-                'topics' => array_values(array_filter(array_map(
-                    static fn (array $card): ?string => $card['front_isi_materi'] ?? null,
+                'language' => 'Materi: ' . $steps,
+                'title' => $deck['levelTitle'] ?? 'Materi Level ' . $levelId,
+                'description' => 'Pelajari ' . count($cards) . ' pasangan Flashcard dan kerjakan evaluasi.',
+                'topics' => array_values(array_map(
+                    static fn (array $card): string => (string) ($card['isi_materi'] ?? ''),
                     $cards
-                ))),
+                )),
                 'status' => 'locked',
                 'score' => 0,
                 'stars' => 0,
@@ -252,14 +257,69 @@ $canSaveProgress = $user !== null && $user->role === 'murid';
             ];
         }
 
+        // Tetap izinkan level demo tambahan di database bila sudah disediakan.
+        $demoClass = LearningClass::query()
+            ->where('join_code', self::DEMO_CLASS_CODE)
+            ->first();
+        if ($demoClass) {
+            $materials = LearningMaterial::query()
+                ->where('learning_class_id', $demoClass->id)
+                ->where('status', 'published')
+                ->where('type', 'flashcard')
+                ->get();
+
+            foreach ($materials as $material) {
+                $jenjang = strtoupper((string) $material->level);
+                $levelId = (int) ($material->content['level_id'] ?? 0);
+                if (!in_array($jenjang, ['SD', 'SMP', 'SMA'], true) || $levelId < 1) {
+                    continue;
+                }
+
+                $cards = $material->content['cards'] ?? [];
+                if (!is_array($cards) || count($cards) === 0) {
+                    continue;
+                }
+                $entry = [
+                    'id' => $levelId,
+                    'language' => 'Materi: Flashcard + Evaluasi',
+                    'title' => $material->title,
+                    'description' => 'Pelajari ' . count($cards) . ' pasangan Flashcard dan kerjakan evaluasi.',
+                    'topics' => array_values(array_map(
+                        static fn (array $card): string => (string) ($card['front'] ?? $card['front_isi_materi'] ?? ''),
+                        $cards
+                    )),
+                    'status' => 'locked',
+                    'score' => 0,
+                    'stars' => 0,
+                    'progress' => 0,
+                    'cardsDone' => count($cards) . ' Pasangan Kartu',
+                    'adaptiveNote' => 'Selesaikan evaluasi dengan nilai minimal 80 untuk membuka level berikutnya.',
+                    'url' => url('/materi/flashcard'),
+                ];
+
+                // Level DB dengan nomor sama menggantikan level bawaan hanya bila valid.
+                $existingIndex = null;
+                foreach ($demoLevels[$jenjang] ?? [] as $index => $level) {
+                    if ($level['id'] === $levelId) {
+                        $existingIndex = $index;
+                        break;
+                    }
+                }
+                if ($existingIndex === null) {
+                    $demoLevels[$jenjang][] = $entry;
+                } else {
+                    $demoLevels[$jenjang][$existingIndex] = $entry;
+                }
+            }
+        }
+
         foreach ($demoLevels as &$levels) {
-            usort($levels, static fn (array $first, array $second): int => $first['id'] <=> $second['id']);
+            usort($levels, static fn (array $a, array $b): int => $a['id'] <=> $b['id']);
         }
         unset($levels);
 
         $serverProgress = $canSaveProgress
-            ? $user
-                ->studentLevelProgresses()
+            ? $user->studentLevelProgresses()
                 ->where('class_code', self::DEMO_CLASS_CODE)
                 ->get(['jenjang', 'level_id', 'score', 'stars'])
             : collect();
@@ -402,6 +462,23 @@ $canSaveProgress = $user !== null && $user->role === 'murid';
                         $knowledgeCardDecks[$deckKey] = $deck;
                     }
                 }
+            }
+        }
+
+        // Flashcard publik hanya dibuka setelah siswa menyelesaikan materi miliknya sendiri.
+        if ($canSaveProgress) {
+            $publicIds = \Illuminate\Support\Facades\DB::table('public_material_completions')->where('user_id',$user->id)->pluck('learning_material_id');
+            $publicMaterials = \App\Services\PublicLearning::materialQuery()->where('type','flashcard')->whereIn('id',$publicIds)->with('teacher:id,name')->get();
+            foreach ($publicMaterials as $material) {
+                if (!\App\Services\PublicLearning::materialVisible($material)) continue;
+                $deck = $this->makeFlashcardDeck($material);
+                $deck['sourceType'] = 'public';
+                $deck['classCode'] = 'PUBLIC';
+                $deck['className'] = 'Publik · '.($material->teacher?->name ?? 'CodePawth');
+                $deck['jenjang'] = $material->level;
+                $deck['level'] = $material->id;
+                $deck['materialUrl'] = route('materi.kelas.show',$material);
+                $knowledgeCardDecks['PUBLIC-'.$material->id] = $deck;
             }
         }
 

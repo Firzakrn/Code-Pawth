@@ -9,7 +9,9 @@ class LearningMaterial extends Model
 {
     protected $fillable = [
         'teacher_id',
+        'visibility',
         'learning_class_id',
+        'learning_level_id',
         'title',
         'type',
         'level',
@@ -39,4 +41,10 @@ class LearningMaterial extends Model
             'learning_class_id'
         );
     }
+    /** Level Guru tempat materi ini berada (opsional untuk draft). */
+    public function learningLevel(): BelongsTo
+    {
+        return $this->belongsTo(LearningLevel::class, 'learning_level_id');
+    }
+
 }

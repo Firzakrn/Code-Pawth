@@ -20,6 +20,30 @@
     $initialCards = old('cards', $material?->content['cards'] ?? []);
 
     $initialBlocks = old('blocks', $material?->content['blocks'] ?? []);
+
+    // Maskot CodePawth asli dari images(2).zip. Tidak perlu tabel baru.
+    $flashcardMascots = [
+        'guru_cheers.png' => 'Guru Semangat',
+        'guru_grade.png' => 'Guru Nilai',
+        'guru_konten.png' => 'Guru Membuat Konten',
+        'guru_peek.png' => 'Guru Mengintip',
+        'guru_think.png' => 'Guru Berpikir',
+        'mascot_add_class.png' => 'Mengajar di Kelas',
+        'mascot_angry.png' => 'Kesal',
+        'mascot_card.png' => 'Kartu Centang',
+        'mascot_cheers.png' => 'Semangat',
+        'mascot_class.png' => 'Serius Belajar',
+        'mascot_dashboard.png' => 'Belajar Coding',
+        'mascot_happy.png' => 'Juara',
+        'mascot_join.png' => 'Bahagia',
+        'mascot_loveya.png' => 'Lucu / Cinta',
+        'mascot_peek.png' => 'Mengintip',
+        'mascot_peeking.png' => 'Dari Samping',
+        'mascot_run.png' => 'Berlari',
+        'mascot_shock.png' => 'Terkejut',
+        'mascot_think.png' => 'Berpikir Coding',
+        'mascot_what.png' => 'Bingung Bertanya',
+    ];
 @endphp
 
 @section('content')
@@ -172,6 +196,15 @@
                 </div>
             </header>
 
+            @if($errors->any())
+                <div role="alert" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700">
+                    <strong>Materi belum tersimpan:</strong>
+                    <ul class="list-disc pl-5 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
+            @if(session('success') || session('warning'))
+                <div role="status" class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-sm text-blue-700">{{ session('warning') ?? session('success') }}</div>
+            @endif
             {{-- FORM UTAMA --}}
             <form id="materialForm" method="POST"
                 action="{{ $isEdit ? route('guru.materi.update', $material) : route('guru.materi.store') }}"
@@ -251,11 +284,14 @@
                                     <div>
                                         <label for="learning_class_id"
                                             class="block text-xs font-extrabold text-slate-700 mb-1.5">
-                                            Kelas Tujuan
+                                            Target Publikasi
                                         </label>
                                         <div class="relative">
                                             <select id="learning_class_id" name="learning_class_id"
                                                 class="w-full appearance-none rounded-2xl bg-slate-50/85 border border-slate-200 px-4 py-3 pr-10 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">
+                                    @if(!$material?->learning_class_id)
+                                        <option value="public" @selected(old('public_target') === 'public' || old('learning_class_id', $material?->visibility === 'public' ? 'public' : '') === 'public')>Publik — Belajar Mandiri (tanpa kelas)</option>
+                                    @endif
                                                 <option value="">
                                                     Belum memilih kelas
                                                 </option>
@@ -341,6 +377,94 @@
                             </button>
                         </section>
 
+                        {{-- MODE ISI LEVEL (TAMBAHAN): pengaturan tidak mengubah kartu atau live preview --}}
+                        <section id="teacher-content-mode-panel"
+                            class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card p-6 sm:p-7 space-y-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                                        <rect x="13" y="4" width="8" height="7" rx="1.5" />
+                                        <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                                        <rect x="13" y="13" width="8" height="7" rx="1.5" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Isi Level Pembelajaran</h2>
+                                    <p class="text-xs text-slate-500">Pilih materi saja atau tambahkan evaluasi pada level yang sama.</p>
+                                </div>
+                            </div>
+
+                            <fieldset class="space-y-3" id="teacher-content-choice">
+                                <legend class="block text-xs font-extrabold text-slate-700 mb-2">Mode Materi</legend>
+                                <label data-material-mode-card
+                                    class="flex items-start gap-3 rounded-2xl bg-slate-50/85 border border-slate-200 p-4 cursor-pointer transition-colors hover:border-blue-300">
+                                    <input type="radio" name="content_mode" value="material_only"
+                                        @checked(old('content_mode', data_get($material?->content, 'level_setup.content_mode', 'material_only')) === 'material_only')
+                                        class="mt-1 accent-blue-600 shrink-0">
+                                    <span class="min-w-0">
+                                        <strong class="flex items-center gap-2 text-sm font-extrabold text-slate-800"><img src="{{ asset('images/mascot_card.png') }}" alt="" class="w-9 h-9 object-contain shrink-0"> Materi Saja</strong>
+                                        <span class="block text-xs text-slate-500 mt-1">Siswa mempelajari materi ini, lalu menyelesaikan level tanpa evaluasi.</span>
+                                    </span>
+                                </label>
+                                <label data-material-mode-card
+                                    class="flex items-start gap-3 rounded-2xl bg-slate-50/85 border border-slate-200 p-4 cursor-pointer transition-colors hover:border-blue-300">
+                                    <input type="radio" name="content_mode" value="material_evaluation"
+                                        @checked(old('content_mode', data_get($material?->content, 'level_setup.content_mode', 'material_only')) === 'material_evaluation')
+                                        class="mt-1 accent-blue-600 shrink-0">
+                                    <span class="min-w-0">
+                                        <strong class="flex items-center gap-2 text-sm font-extrabold text-slate-800"><img src="{{ asset('images/mascot_dashboard.png') }}" alt="" class="w-9 h-9 object-contain shrink-0"> Materi + Evaluasi</strong>
+                                        <span class="block text-xs text-slate-500 mt-1">Setelah materi selesai, siswa mengerjakan evaluasi dari template yang Guru pilih.</span>
+                                    </span>
+                                </label>
+                            </fieldset>
+
+                            
+                                <div
+                                    id="teacher-evaluation-templates"
+                                    class="space-y-3"
+                                    @if(old('content_mode', data_get($material?->content, 'level_setup.content_mode', 'material_only')) !== 'material_evaluation')
+                                        hidden
+                                    @endif
+                                >
+
+                                <div>
+                                    <strong class="block text-xs font-extrabold text-slate-700">Pilih Template Evaluasi</strong>
+                                    <p class="text-xs text-slate-500 mt-1">Keempat pilihan ini mengikuti template Evaluasi di Studio Konten.</p>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    @foreach ([
+                                        'matching' => ['Mencocokkan Pasangan', 'Pasangkan konsep dan pengertiannya.'],
+                                        'code_choice' => ['Quiz Pemrograman', 'Tentukan potongan kode yang tepat.'],
+                                        'flowchart' => ['Flowchart + Preview Kode', 'Susun alur dan periksa kode.'],
+                                        'coding_blocks' => ['Coding Blocks', 'Belum tersedia.'],
+                                    ] as $templateKey => $templateInfo)
+                                        <label data-evaluation-template-card
+                                            class="flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50/85 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="radio" name="evaluation_template" value="{{ $templateKey }}"
+                                                @checked(old('evaluation_template', data_get($material?->content, 'level_setup.evaluation_template', 'matching')) === $templateKey)
+                                                class="mt-1 accent-blue-600 shrink-0">
+                                            <span class="min-w-0">
+                                                <strong class="block text-xs font-extrabold text-slate-800">{{ $templateInfo[0] }}</strong>
+                                                <span class="block text-[11px] leading-relaxed text-slate-500 mt-1">{{ $templateInfo[1] }}</span>
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <p class="text-xs leading-relaxed text-amber-700 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
+                                    Pilih kelas tujuan. Setelah klik <strong>Simpan Materi</strong>, kamu langsung masuk ke editor evaluasi pada level yang sama. Pilih Draft agar materi dan evaluasi dapat diterbitkan bersama nanti.
+                                </p>
+                            </div>
+
+                            <div class="rounded-2xl bg-blue-50/70 border border-blue-100 px-4 py-3 space-y-1">
+                                <strong class="block text-[11px] font-extrabold text-blue-700">URUTAN SISWA (TETAP)</strong>
+                                <p id="teacher-material-order" class="text-xs sm:text-sm font-bold text-slate-700" aria-live="polite">Materi → Selesai!</p>
+                                <p class="text-[11px] text-slate-500">Walaupun evaluasi dibuat terlebih dahulu, urutan dalam level gabungan tetap Materi → Evaluasi.</p>
+                            </div>
+                            @error('content_mode')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
+                            @error('evaluation_template')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
+                        </section>
+
                         {{-- PANEL 3: PENGATURAN PUBLIKASI --}}
                         <section
                             class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card p-6 sm:p-7 space-y-5">
@@ -375,7 +499,7 @@
                                         </option>
 
                                         <option value="published" @selected(old('status', $material?->status ?? 'draft') === 'published')>
-                                            Terbitkan ke Kelas
+                                            Terbitkan
                                         </option>
                                     </select>
                                     <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
@@ -471,7 +595,7 @@
                                                     <p id="cardFrontNote">Perintah dasar Python</p>
                                                 </div>
 
-                                                <img src="{{ asset('images/mascot_dashboard.png') }}"
+                                                <img id="flashcardMascotPreview" src="{{ asset('images/mascot_dashboard.png') }}"
                                                     alt="Maskot Flashcard">
                                             </div>
 
@@ -602,6 +726,32 @@
                         </svg>
                     </div>
                 </div>
+            </div>
+
+            {{-- Setiap kartu bebas memilih maskot tanpa mengubah susunan kartu. --}}
+            <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">
+                    Karakter Flashcard
+                </label>
+                <div class="flex items-center gap-3 rounded-xl border border-blue-100 bg-white p-2.5">
+                    <img data-card-mascot-thumbnail
+                         src="{{ asset('images/mascot_dashboard.png') }}"
+                         alt="Pratinjau karakter terpilih"
+                         class="h-14 w-14 shrink-0 rounded-lg bg-blue-50 object-contain p-1">
+                    <select name="cards[__INDEX__][mascot]"
+                            data-key="mascot"
+                            aria-label="Pilih karakter untuk kartu ini"
+                            class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 cursor-pointer">
+                        @foreach ($flashcardMascots as $file => $label)
+                            <option value="{{ $file }}" @selected($file === 'mascot_dashboard.png')>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-500">
+                    Pilih maskot yang berbeda untuk setiap kartu. Preview langsung berubah.
+                </p>
             </div>
 
             <div class="pt-1 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
@@ -898,6 +1048,10 @@
             const initialCards = @json(array_values($initialCards));
             const initialBlocks = @json(array_values($initialBlocks));
             const storageBase = @json(asset('storage'));
+            const mascotBase = @json(asset('images'));
+            const allowedMascots = @json(array_keys($flashcardMascots));
+            const defaultMascot = 'mascot_dashboard.png';
+            const mascotSrc = file => mascotBase + '/' + (allowedMascots.includes(file) ? file : defaultMascot);
 
             const items = document.getElementById('editorItems');
             const form = document.getElementById('materialForm');
@@ -939,7 +1093,8 @@
                     'front_note',
                     'back',
                     'back_note',
-                    'icon'
+                    'icon',
+                    'mascot'
                 ];
 
                 keys.forEach(key => {
@@ -951,6 +1106,14 @@
                         field.value = data[key];
                     }
                 });
+
+                // Tampilkan gambar pilihan saat kartu dibuka kembali untuk diedit.
+                const mascotSelect = unit.querySelector('[data-key="mascot"]');
+                const thumbnail = unit.querySelector('[data-card-mascot-thumbnail]');
+                if (!allowedMascots.includes(mascotSelect.value)) {
+                    mascotSelect.value = defaultMascot;
+                }
+                thumbnail.src = mascotSrc(mascotSelect.value);
 
                 items.appendChild(unit);
                 refreshNumbers();
@@ -1074,6 +1237,10 @@
                 );
 
                 const card = cards[activeCard];
+
+                // Maskot mengikuti kartu aktif di preview Guru.
+                document.getElementById('flashcardMascotPreview').src =
+                    mascotSrc(card.mascot);
 
                 document.getElementById('cardLabel').textContent =
                     card.label || 'Konsep Dasar';
@@ -1214,6 +1381,12 @@
 
             items.addEventListener('change', event => {
 
+                if (event.target.matches('[data-key="mascot"]')) {
+                    const unit = event.target.closest('.editor-unit');
+                    const thumbnail = unit?.querySelector('[data-card-mascot-thumbnail]');
+                    if (thumbnail) thumbnail.src = mascotSrc(event.target.value);
+                }
+
                 if (event.target.matches(
                         '[data-key="image_file"]'
                     )) {
@@ -1346,3 +1519,108 @@
         });
     </script>
 @endpush
+{{-- TAMBAHAN JS: tidak mengubah script flashcard, artikel, foto yang sudah ada --}}
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.__cpMaterialModeAndLevelReady) return;
+    window.__cpMaterialModeAndLevelReady = true;
+
+    
+    const modePanel = document.getElementById('teacher-content-mode-panel');
+    const levelPanel = document.querySelector('[data-teacher-level-picker]');
+
+    if (!modePanel) return;
+
+
+    const modeRadios = Array.from(modePanel.querySelectorAll('input[name="content_mode"]'));
+    const evaluationRadios = Array.from(modePanel.querySelectorAll('input[name="evaluation_template"]'));
+    const evaluationBox = document.getElementById('teacher-evaluation-templates');
+    const orderLabel = document.getElementById('teacher-material-order');
+    const statusSelect = document.getElementById('status');
+
+    function refreshContentMode() {
+        const both = modeRadios.find(r => r.checked)?.value === 'material_evaluation';
+        evaluationBox.hidden = !both;
+        evaluationRadios.forEach(r => {
+            r.disabled = !both || r.value === 'coding_blocks';
+            r.required = both && !r.disabled;
+        });
+        if (both && !evaluationRadios.some(r => r.checked && !r.disabled)) {
+            const first = evaluationRadios.find(r => !r.disabled);
+            if (first) first.checked = true;
+        }
+        const cls = document.getElementById('learning_class_id');
+        if (cls) cls.required = both || statusSelect?.value === 'published';
+        if (orderLabel) orderLabel.textContent = both
+            ? 'Materi → Evaluasi → Selesai!'
+            : 'Materi → Selesai!';
+
+        modePanel.querySelectorAll('[data-material-mode-card], [data-evaluation-template-card]').forEach(card => {
+            const radio = card.querySelector('input[type="radio"]');
+            if (!radio) return;
+            card.classList.toggle('border-blue-500', radio.checked);
+            card.classList.toggle('bg-blue-50', radio.checked);
+            card.classList.toggle('border-slate-200', !radio.checked);
+            card.classList.toggle('bg-slate-50/85', !radio.checked);
+        });
+    }
+   
+    modePanel.addEventListener('change', refreshContentMode);
+    refreshContentMode();
+
+    // Pengaturan evaluasi tetap berjalan,
+    // meskipun panel penempatan level tidak tersedia.
+    if (!levelPanel) return;
+
+    const levelMode = levelPanel.querySelector('[data-level-mode]');
+    const existingSelect = levelPanel.querySelector('[data-level-existing-select]');
+    const newFields = levelPanel.querySelector('[data-level-new]');
+    const existingFields = levelPanel.querySelector('[data-level-existing]');
+    const emptyMessage = levelPanel.querySelector('[data-level-empty]');
+    const helpMessage = levelPanel.querySelector('[data-level-help]');
+    const classSelect = document.getElementById('learning_class_id');
+    if (!levelMode || !existingSelect || !newFields || !existingFields || !classSelect) return;
+
+    function refreshLevelPlacement() {
+        const classId = classSelect.value;
+        let available = 0;
+        Array.from(existingSelect.options).forEach(option => {
+            if (!option.value) return;
+            const matches = !!classId && option.dataset.classId === classId;
+            option.hidden = !matches;
+            option.disabled = !matches;
+            if (matches) available++;
+        });
+        if (existingSelect.value && existingSelect.selectedOptions[0]?.disabled) existingSelect.value = '';
+        if (!classId) levelMode.value = 'unassigned';
+        if (classId && statusSelect?.value === 'published' && levelMode.value === 'unassigned') levelMode.value = 'new';
+
+        const isNew = levelMode.value === 'new';
+        const isExisting = levelMode.value === 'existing';
+        newFields.hidden = !isNew;
+        existingFields.hidden = !isExisting;
+        newFields.querySelector('input').disabled = !isNew;
+        existingSelect.disabled = !isExisting;
+        existingSelect.required = isExisting && !!classId;
+        emptyMessage?.classList.toggle('hidden', available > 0);
+        if (helpMessage) helpMessage.textContent = !classId
+            ? 'Pilih kelas tujuan terlebih dahulu. Tanpa kelas, materi hanya bisa disimpan sebagai Draft.'
+            : isExisting
+                ? 'Materi akan bergabung dengan konten lain di level yang kamu pilih.'
+                : isNew
+                    ? 'Nomor level baru mengikuti urutan level kelas secara otomatis.'
+                    : 'Draft ini belum ditempatkan pada level.';
+    }
+
+    classSelect.addEventListener('change', () => {
+        if (classSelect.value && levelMode.value === 'unassigned') levelMode.value = 'new';
+        refreshLevelPlacement();
+    });
+    levelMode.addEventListener('change', refreshLevelPlacement);
+    statusSelect?.addEventListener('change', refreshLevelPlacement);
+    refreshLevelPlacement();
+});
+</script>
+@endpush
+@include('guru.public-target-script')

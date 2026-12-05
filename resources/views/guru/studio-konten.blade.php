@@ -43,7 +43,7 @@
             ],
         ],
         [
-            'id' => 'foto',
+            'id' => 'coding',
             'type' => 'materi',
             'title' => 'Praktik Coding Python',
             'description' => 'Unggah gambar, poster, atau screenshot, kemudian berikan penjelasan.',
@@ -75,12 +75,12 @@
             ],
         ],
         [
-            'id' => 'pilih-kode',
+            'id' => 'code_choice',
             'type' => 'evaluasi',
-            'title' => 'Pilih Kode yang Benar',
-            'description' => 'Pertanyaan dengan beberapa potongan kode yang harus dibandingkan.',
+            'title' => 'Quiz Pemrograman',
+            'description' => 'memilih jawaban yang benar dari beberapa pilihan dari pertanyaan yang telah disediakan.',
             'mascot' => 'mascot_think.png',
-            'levels' => ['SMP', 'SMA'],
+            'levels' => ['SD', 'SMP', 'SMA'],
             'example' => 'Manakah kode Python yang benar untuk menampilkan Halo?',
             'fields' => ['Pertanyaan', 'Pilihan potongan kode', 'Jawaban benar', 'Penjelasan jawaban', 'Bobot nilai'],
         ],
@@ -131,7 +131,7 @@
 @endphp
 
 @section('content')
-    <div class="relative w-full min-h-full overflow-x-hidden">
+    <div class="relative w-full h-full min-h-0 overflow-y-auto overflow-x-hidden">
 
         <!-- =====================================================================
                              DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
@@ -623,13 +623,20 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @foreach ($evaluationTemplates as $template)
+                        @php
+                            // Hanya 3 editor yang sudah tersedia. Coding Blocks menyusul.
+                            $evaluationEditorUrl = \Illuminate\Support\Facades\Route::has('guru.evaluasi.create')
+                                && in_array($template['id'], ['matching', 'code_choice', 'flowchart'], true)
+                                ? route('guru.evaluasi.create', ['template' => $template['id']])
+                                : '';
+                        @endphp
                         <article
                             class="studio-template group bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
                             data-id="{{ $template['id'] }}" data-type="{{ $template['type'] }}"
                             data-levels="{{ implode(',', $template['levels']) }}" data-title="{{ $template['title'] }}"
                             data-description="{{ $template['description'] }}" data-example="{{ $template['example'] }}"
                             data-fields="{{ implode('|', $template['fields']) }}"
-                            data-mascot="{{ asset('images/' . $template['mascot']) }}" data-editor-url="">
+                            data-mascot="{{ asset('images/' . $template['mascot']) }}" data-editor-url="{{ $evaluationEditorUrl }}">
                             <div
                                 class="relative h-44 bg-gradient-to-br from-indigo-50 via-blue-50 to-sky-50/70 flex items-end justify-center overflow-hidden pt-4">
                                 <!-- Dekorasi Awan & Paw Besar -->
@@ -1137,11 +1144,16 @@
                     modalFields.appendChild(li);
                 });
 
+
                 if (type === 'evaluasi') {
-                    chooseButton.disabled = true;
-                    chooseButton.textContent = 'Editor Evaluasi Belum Tersedia';
-                    modalNote.textContent =
-                        'Template evaluasi ini bisa dilihat, tetapi editor pembuatan soal belum tersedia.';
+                    const tersedia = Boolean(editorUrl);
+                    chooseButton.disabled = !tersedia;
+                    chooseButton.textContent = tersedia
+                        ? 'Buat Evaluasi Ini →'
+                        : 'Editor Evaluasi Belum Tersedia';
+                    modalNote.textContent = tersedia
+                        ? 'Buka editor Guru untuk membuat soal, menentukan jawaban benar, memilih kelas, dan menyimpan evaluasi.'
+                        : 'Editor untuk template ini belum dibuat.';
                 } else if (card.dataset.id === 'coding' && editorUrl) {
                     chooseButton.disabled = false;
                     chooseButton.textContent = 'Lihat Contoh Praktik Coding →';
@@ -1176,10 +1188,9 @@
                 if (!currentCard) return;
 
                 const templateId = currentCard.dataset.id;
-                const templateType = currentCard.dataset.type;
                 const editorUrl = currentCard.dataset.editorUrl;
 
-                if (templateType !== 'materi' || !editorUrl) {
+                if (!editorUrl) {
                     return;
                 }
 
@@ -1212,4 +1223,841 @@
             applyFilters();
         });
     </script>
+@endpush
+
+
+{{-- TAMBAHAN STUDIO CODING GURU — TIDAK MENGGANTI DESAIN ASLI --}}
+
+@push('styles')
+<style>
+.cb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 6px 0 12px;
+}
+.cb-btn {
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 11px;
+    padding: 8px 11px;
+    cursor: pointer;
+}
+.cb-btn[aria-pressed="true"],
+.cb-btn.cb-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+}
+.cb-surface {
+    padding: 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    background: #f3f8ff;
+}
+.cb-palette {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+.cb-palette button {
+    border: 1px solid #dbeafe;
+    background: white;
+    padding: 8px 3px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+}
+.cb-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: none;
+    border: 1px dashed #bfdbfe;
+    border-radius: 12px;
+    background: white;
+    margin-top: 10px;
+}
+.cb-canvas [data-node] {
+    cursor: grab;
+}
+.cb-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+.cb-input,
+.cb-select {
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-size: 12px;
+    color: #334155;
+    background: white;
+    min-width: 0;
+}
+.cb-input {
+    flex: 1;
+}
+.cb-help {
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+.cb-code {
+    display: block;
+    width: 100%;
+    min-height: 280px;
+    resize: vertical;
+    background: #0f172a;
+    color: #bbf7d0;
+    padding: 14px;
+    border: 1px solid #334155;
+    outline: none;
+    font: 13px/1.7 Consolas, monospace;
+}
+.cb-code:focus {
+    border-color: #60a5fa;
+}
+.cb-darkbar {
+    background: #1e293b;
+    border-radius: 13px 13px 0 0;
+    padding: 10px 14px;
+    color: #e2e8f0;
+    font: 700 12px Consolas, monospace;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+if (!window.__cpTeacherBuilderInitialized) {
+
+window.__cpTeacherBuilderInitialized = true;
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('tc-form');
+    const oldFlow = document.getElementById('mini-node-step1')?.parentElement;
+    const firstCodeRow = document.querySelector('[data-row="step1"]');
+    const oldCode = firstCodeRow?.parentElement?.parentElement;
+
+    if (!form || !oldFlow || !oldCode) {
+        console.warn('Komponen editor Coding Guru tidak ditemukan.');
+        return;
+    }
+
+    // Data yang sudah disimpan di database.
+    const savedGraph = @json(old('coding.flowchart', $coding['flowchart'] ?? null));
+    const savedCode = @json(old('coding.example_code', $coding['example_code'] ?? ''));
+    const savedStarter = @json(old('coding.starter_code', $coding['starter_code'] ?? ''));
+    const savedShow = @json(old('coding.show_example_to_students', $coding['show_example_to_students'] ?? false));
+
+    const uid = () => 'n' + Math.random().toString(36).slice(2, 9);
+
+    let graph = { nodes: [], edges: [] };
+
+    try {
+        const data = typeof savedGraph === 'string'
+            ? JSON.parse(savedGraph)
+            : savedGraph;
+
+        if (data && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
+            graph = data;
+        }
+    } catch (_) {}
+
+    // Contoh awal yang bisa disusun ulang oleh Guru.
+    if (!graph.nodes.length) {
+        graph = {
+            nodes: [
+                { id: 'start', type: 'start', label: 'Mulai', x: 340, y: 48 },
+                { id: 'input', type: 'input', label: 'Input bilangan', x: 340, y: 145 },
+                { id: 'choice', type: 'decision', label: 'bilangan % 2 == 0?', x: 340, y: 251 },
+                { id: 'yes', type: 'process', label: 'Tampilkan Genap', x: 165, y: 375 },
+                { id: 'no', type: 'output', label: 'Tampilkan Ganjil', x: 515, y: 375 },
+                { id: 'end', type: 'end', label: 'Selesai', x: 340, y: 502 }
+            ],
+            edges: [
+                { source: 'start', target: 'input', label: '' },
+                { source: 'input', target: 'choice', label: '' },
+                { source: 'choice', target: 'yes', label: 'Ya' },
+                { source: 'choice', target: 'no', label: 'Tidak' },
+                { source: 'yes', target: 'end', label: '' },
+                { source: 'no', target: 'end', label: '' }
+            ]
+        };
+    }
+
+    let selected = graph.nodes[0]?.id ?? null;
+    let linking = null;
+    let dragging = null;
+
+    // Hidden input untuk Laravel.
+    const storage = document.createElement('input');
+    storage.type = 'hidden';
+    storage.name = 'coding[flowchart_json]';
+    form.appendChild(storage);
+
+    function saveGraph() {
+        storage.value = JSON.stringify(graph);
+    }
+
+    // ====================================
+    // PANEL KIRI — FLOWCHART BUILDER
+    // ====================================
+
+    const flowButtons = document.createElement('div');
+    flowButtons.className = 'cb-controls';
+
+    flowButtons.innerHTML = `
+        <button type="button" id="cb-edit-flow"
+            class="cb-btn" aria-pressed="false">
+            🧩 Susun Flowchart
+        </button>
+
+        <button type="button" id="cb-preview-flow"
+            class="cb-btn" aria-pressed="true">
+            👁 Preview Awal
+        </button>
+    `;
+
+    oldFlow.before(flowButtons);
+
+    const builder = document.createElement('div');
+    builder.className = 'cb-surface';
+    builder.style.display = 'none';
+
+    builder.innerHTML = `
+        <p class="text-xs font-extrabold text-blue-700"
+           style="margin-bottom:7px">
+            Pilih Bentuk Flowchart
+        </p>
+
+        <div id="cb-palette" class="cb-palette"></div>
+
+        <svg id="cb-svg" class="cb-canvas"
+             viewBox="0 0 680 555"
+             role="img"
+             aria-label="Area menyusun flowchart">
+
+            <defs>
+                <marker id="cb-arrow"
+                    viewBox="0 0 10 10"
+                    refX="9" refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse">
+
+                    <path d="M0 0 L10 5 L0 10 z"
+                          fill="#60a5fa"/>
+                </marker>
+            </defs>
+
+            <g id="cb-edges"></g>
+            <g id="cb-nodes"></g>
+        </svg>
+
+        <div class="cb-row">
+            <label for="cb-label" class="text-xs font-bold">
+                Teks bentuk:
+            </label>
+
+            <input id="cb-label" class="cb-input"
+                placeholder="Klik bentuk untuk mengedit">
+
+            <button type="button"
+                id="cb-delete" class="cb-btn">
+                Hapus Bentuk
+            </button>
+        </div>
+
+        <div class="cb-row">
+            <select id="cb-edge-label" class="cb-select">
+                <option value="">Panah biasa</option>
+                <option value="Ya">Ya</option>
+                <option value="Tidak">Tidak</option>
+                <option value="True">True</option>
+                <option value="False">False</option>
+            </select>
+
+            <button type="button"
+                id="cb-link" class="cb-btn cb-primary">
+                ↗ Hubungkan
+            </button>
+
+            <button type="button"
+                id="cb-remove-edge" class="cb-btn">
+                Hapus Panah
+            </button>
+        </div>
+
+        <p id="cb-notice" class="cb-help">
+            Klik bentuk untuk memilih. Geser untuk mengubah
+            posisi. Untuk membuat panah, pilih bentuk awal,
+            klik Hubungkan, lalu klik bentuk tujuan.
+        </p>
+    `;
+
+    oldFlow.after(builder);
+
+    const svg = builder.querySelector('#cb-svg');
+    const nodeLayer = builder.querySelector('#cb-nodes');
+    const edgeLayer = builder.querySelector('#cb-edges');
+    const labelInput = builder.querySelector('#cb-label');
+    const notice = builder.querySelector('#cb-notice');
+
+    const shapes = [
+        ['start', 'Mulai'],
+        ['end', 'Selesai'],
+        ['process', 'Proses'],
+        ['input', 'Input'],
+        ['output', 'Output'],
+        ['decision', 'Kondisi'],
+        ['document', 'Dokumen'],
+        ['subprocess', 'Subproses'],
+        ['connector', 'Konektor']
+    ];
+
+    const escapeText = value =>
+        String(value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[ch]));
+
+    function geometry(node) {
+        return {
+            w: node.type === 'decision' ? 196 :
+               node.type === 'connector' ? 62 : 164,
+
+            h: node.type === 'decision' ? 82 :
+               node.type === 'connector' ? 62 : 66
+        };
+    }
+
+    // Gambar masing-masing simbol flowchart.
+    function shapeSvg(node) {
+
+        const { w, h } = geometry(node);
+        const x = -w / 2;
+        const y = -h / 2;
+
+        const selectedColor =
+            selected === node.id ? '#2563eb' : '#93c5fd';
+
+        const attrs =
+            `fill="white" stroke="${selectedColor}"
+             stroke-width="${selected === node.id ? 4 : 2.5}"`;
+
+        if (node.type === 'start' || node.type === 'end') {
+            return `<rect x="${x}" y="${y}" width="${w}"
+                height="${h}" rx="33" ${attrs}/>`;
+        }
+
+        if (node.type === 'decision') {
+            return `<polygon
+                points="0,${y} ${w/2},0 0,${h/2} ${-w/2},0"
+                ${attrs}/>`;
+        }
+
+        if (node.type === 'input' || node.type === 'output') {
+            return `<polygon
+                points="${x+20},${y} ${-x},${y}
+                ${-x-20},${-y} ${x},${-y}"
+                ${attrs}/>`;
+        }
+
+        if (node.type === 'connector') {
+            return `<circle r="31" ${attrs}/>`;
+        }
+
+        if (node.type === 'document') {
+            return `<path
+                d="M${x},${y}H${-x}V${h/2-8}
+                   Q40 ${h/2-26} 0 ${h/2-8}
+                   T${x} ${h/2-8}Z"
+                ${attrs}/>`;
+        }
+
+        if (node.type === 'subprocess') {
+            return `
+                <rect x="${x}" y="${y}" width="${w}"
+                    height="${h}" rx="5" ${attrs}/>
+                <path d="M${x+15} ${y}V${-y}
+                         M${-x-15} ${y}V${-y}"
+                    stroke="#93c5fd" stroke-width="2"/>
+            `;
+        }
+
+        return `<rect x="${x}" y="${y}"
+            width="${w}" height="${h}" rx="5" ${attrs}/>`;
+    }
+
+    function nodeText(label) {
+
+        const chunks =
+            String(label).match(/.{1,23}(?:\s|$)|.{1,23}/g)
+            || [''];
+
+        const lines = chunks.slice(0, 3).map(s => s.trim());
+
+        return lines.map((line, index) =>
+            `<tspan x="0" dy="${index === 0 ? 0 : 18}">
+                ${escapeText(line)}
+            </tspan>`
+        ).join('');
+    }
+
+    // Perbarui diagram dan panah.
+    function render() {
+
+        edgeLayer.innerHTML = graph.edges.map(edge => {
+
+            const a = graph.nodes.find(
+                node => node.id === edge.source
+            );
+
+            const b = graph.nodes.find(
+                node => node.id === edge.target
+            );
+
+            if (!a || !b) return '';
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distance = Math.hypot(dx, dy) || 1;
+
+            const x1 = a.x + dx / distance * 38;
+            const y1 = a.y + dy / distance * 38;
+            const x2 = b.x - dx / distance * 50;
+            const y2 = b.y - dy / distance * 40;
+
+            const mx = (x1 + x2) / 2;
+            const my = (y1 + y2) / 2;
+
+            return `
+                <path d="M${x1} ${y1} L${x2} ${y2}"
+                    fill="none" stroke="#60a5fa"
+                    stroke-width="3"
+                    marker-end="url(#cb-arrow)"/>
+
+                <text x="${mx}" y="${my - 8}"
+                    font-size="15" text-anchor="middle"
+                    font-weight="700" fill="#2563eb">
+                    ${escapeText(edge.label || '')}
+                </text>
+            `;
+
+        }).join('');
+
+        nodeLayer.innerHTML = graph.nodes.map(node => {
+
+            const lines = Math.min(
+                3, Math.ceil(String(node.label).length / 23)
+            );
+
+            return `
+                <g data-node="${escapeText(node.id)}"
+                   transform="translate(${node.x},${node.y})">
+
+                    ${shapeSvg(node)}
+
+                    <text fill="#1e293b"
+                        text-anchor="middle"
+                        font-weight="700"
+                        font-size="16"
+                        y="${-(lines - 1) * 9}">
+
+                        ${nodeText(node.label)}
+                    </text>
+                </g>
+            `;
+
+        }).join('');
+
+        const item = graph.nodes.find(
+            node => node.id === selected
+        );
+
+        if (labelInput.value !== (item?.label || '')) {
+            labelInput.value = item?.label || '';
+        }
+
+        labelInput.disabled = !item;
+
+        saveGraph();
+    }
+
+    // Palette bentuk.
+    builder.querySelector('#cb-palette').innerHTML =
+        shapes.map(([type, label]) => `
+
+            <button type="button" data-add="${type}"
+                style="display:flex;flex-direction:column;
+                gap:2px;align-items:center">
+
+                <svg width="58" height="32"
+                     viewBox="-110 -55 220 110"
+                     aria-hidden="true">
+
+                    ${shapeSvg({
+                        type,
+                        id: 'palette',
+                        label
+                    })}
+                </svg>
+
+                <span>＋ ${label}</span>
+            </button>
+
+        `).join('');
+
+    // Menambah bentuk.
+    builder.querySelector('#cb-palette')
+        .addEventListener('click', event => {
+
+            const type =
+                event.target.closest('[data-add]')?.dataset.add;
+
+            if (!type) return;
+
+            const label =
+                shapes.find(shape => shape[0] === type)?.[1]
+                || 'Proses';
+
+            const node = {
+                id: uid(),
+                type,
+                label,
+                x: 340 + Math.round(Math.random() * 80 - 40),
+                y: 275 + Math.round(Math.random() * 80 - 40)
+            };
+
+            graph.nodes.push(node);
+
+            selected = node.id;
+
+            render();
+
+            labelInput.focus();
+            labelInput.select();
+        });
+
+    // Memilih bentuk dan menghubungkan panah.
+    function selectNode(id) {
+
+        if (linking) {
+
+            const alreadyExists = graph.edges.some(edge =>
+                edge.source === linking &&
+                edge.target === id
+            );
+
+            if (linking !== id && !alreadyExists) {
+
+                graph.edges.push({
+                    source: linking,
+                    target: id,
+                    label: builder.querySelector(
+                        '#cb-edge-label'
+                    ).value
+                });
+
+            }
+
+            linking = null;
+
+            notice.textContent = 'Panah berhasil dibuat.';
+        }
+
+        selected = id;
+        render();
+    }
+
+    function mouseToSvg(event) {
+
+        const box = svg.getBoundingClientRect();
+
+        return {
+            x: (event.clientX - box.left) / box.width * 680,
+            y: (event.clientY - box.top) / box.height * 555
+        };
+    }
+
+    // Drag and drop node.
+    svg.addEventListener('pointerdown', event => {
+
+        const group = event.target.closest('[data-node]');
+
+        if (!group) return;
+
+        const id = group.dataset.node;
+
+        if (linking) {
+            selectNode(id);
+            return;
+        }
+
+        selectNode(id);
+
+        const item = graph.nodes.find(
+            node => node.id === id
+        );
+
+        const pointer = mouseToSvg(event);
+
+        if (!item) return;
+
+        dragging = {
+            id,
+            dx: pointer.x - item.x,
+            dy: pointer.y - item.y
+        };
+
+        svg.setPointerCapture(event.pointerId);
+    });
+
+    svg.addEventListener('pointermove', event => {
+
+        if (!dragging) return;
+
+        const item = graph.nodes.find(
+            node => node.id === dragging.id
+        );
+
+        if (!item) return;
+
+        const pointer = mouseToSvg(event);
+
+        item.x = Math.max(
+            55,
+            Math.min(625, Math.round(pointer.x - dragging.dx))
+        );
+
+        item.y = Math.max(
+            45,
+            Math.min(515, Math.round(pointer.y - dragging.dy))
+        );
+
+        render();
+    });
+
+    svg.addEventListener('pointerup', () => {
+        dragging = null;
+    });
+
+    svg.addEventListener('pointercancel', () => {
+        dragging = null;
+    });
+
+    // Mengubah teks node.
+    labelInput.addEventListener('input', () => {
+
+        const item = graph.nodes.find(
+            node => node.id === selected
+        );
+
+        if (!item) return;
+
+        item.label = labelInput.value;
+        render();
+    });
+
+    // Menghapus node.
+    builder.querySelector('#cb-delete')
+        .addEventListener('click', () => {
+
+            graph.nodes = graph.nodes.filter(
+                node => node.id !== selected
+            );
+
+            graph.edges = graph.edges.filter(
+                edge =>
+                    edge.source !== selected &&
+                    edge.target !== selected
+            );
+
+            selected = graph.nodes[0]?.id || null;
+
+            render();
+        });
+
+    // Memulai pembuatan panah.
+    builder.querySelector('#cb-link')
+        .addEventListener('click', () => {
+
+            if (!selected) return;
+
+            linking = selected;
+
+            notice.textContent =
+                'Sekarang klik bentuk tujuan panah.';
+        });
+
+    // Menghapus panah keluar.
+    builder.querySelector('#cb-remove-edge')
+        .addEventListener('click', () => {
+
+            if (!selected) return;
+
+            graph.edges = graph.edges.filter(
+                edge => edge.source !== selected
+            );
+
+            notice.textContent =
+                'Panah keluar dari bentuk terpilih dihapus.';
+
+            render();
+        });
+
+    // Beralih antara pratinjau lama dan builder.
+    function switchFlow(editing) {
+
+        oldFlow.style.display = editing ? 'none' : '';
+        builder.style.display = editing ? '' : 'none';
+
+        flowButtons.querySelector('#cb-edit-flow')
+            .setAttribute('aria-pressed', String(editing));
+
+        flowButtons.querySelector('#cb-preview-flow')
+            .setAttribute('aria-pressed', String(!editing));
+    }
+
+    flowButtons.querySelector('#cb-edit-flow')
+        .addEventListener('click', () => switchFlow(true));
+
+    flowButtons.querySelector('#cb-preview-flow')
+        .addEventListener('click', () => switchFlow(false));
+
+    render();
+
+    // ====================================
+    // PANEL KANAN — CONTOH KODE GURU
+    // ====================================
+
+    const codeControls = document.createElement('div');
+    codeControls.className = 'cb-controls';
+
+    codeControls.innerHTML = `
+        <button type="button" id="cb-guided"
+            class="cb-btn" aria-pressed="true">
+            ⌨️ Editor Terpandu
+        </button>
+
+        <button type="button" id="cb-example"
+            class="cb-btn" aria-pressed="false">
+            📝 Contoh Kode Guru
+        </button>
+    `;
+
+    oldCode.before(codeControls);
+
+    const codePanel = document.createElement('div');
+    codePanel.style.display = 'none';
+
+    codePanel.innerHTML = `
+        <div class="cb-darkbar">
+            ● ● ● &nbsp; main.py — Contoh Kode Guru
+        </div>
+
+        <textarea
+            id="cb-example-code"
+            form="tc-form"
+            name="coding[example_code]"
+            class="cb-code"
+            spellcheck="false"
+            placeholder="# Ketik contoh kode Python di sini...">
+        </textarea>
+
+        <details class="cb-surface" style="margin-top:9px">
+            <summary class="text-xs font-bold text-blue-700"
+                style="cursor:pointer">
+                Starter Code untuk Siswa (Opsional)
+            </summary>
+
+            <textarea
+                id="cb-starter"
+                form="tc-form"
+                name="coding[starter_code]"
+                class="cb-code"
+                style="min-height:125px;margin-top:10px"
+                spellcheck="false"
+                placeholder="# Kode awal untuk siswa">
+            </textarea>
+        </details>
+
+        <label class="cb-help"
+            style="display:flex;gap:8px;
+            align-items:center;margin:12px 0">
+
+            <input type="checkbox"
+                id="cb-show-example"
+                form="tc-form"
+                name="coding[show_example_to_students]"
+                value="1">
+
+            Izinkan contoh kode ditampilkan kepada siswa
+        </label>
+
+        <p class="cb-help">
+            Kode disimpan sebagai teks Python.
+            Tombol Jalankan Kode bawaan masih menggunakan
+            simulasi editor terpandu.
+        </p>
+    `;
+
+    oldCode.after(codePanel);
+
+    // Isi contoh awal / data yang sudah disimpan.
+    codePanel.querySelector('#cb-example-code').value =
+        savedCode || `bilangan = int(input("Masukkan bilangan: "))
+
+if bilangan % 2 == 0:
+    print("Genap")
+else:
+    print("Ganjil")`;
+
+    codePanel.querySelector('#cb-starter').value =
+        savedStarter || '';
+
+    codePanel.querySelector('#cb-show-example').checked =
+        savedShow === true ||
+        savedShow === 1 ||
+        savedShow === '1';
+
+    // Ganti mode editor kanan.
+    function switchCode(example) {
+
+        oldCode.style.display = example ? 'none' : '';
+        codePanel.style.display = example ? '' : 'none';
+
+        codeControls.querySelector('#cb-guided')
+            .setAttribute('aria-pressed', String(!example));
+
+        codeControls.querySelector('#cb-example')
+            .setAttribute('aria-pressed', String(example));
+    }
+
+    codeControls.querySelector('#cb-guided')
+        .addEventListener('click', () => switchCode(false));
+
+    codeControls.querySelector('#cb-example')
+        .addEventListener('click', () => switchCode(true));
+
+    form.addEventListener('submit', saveGraph);
+
+});
+}
+</script>
 @endpush

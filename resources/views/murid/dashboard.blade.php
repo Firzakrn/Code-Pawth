@@ -245,7 +245,7 @@
                             </h2>
 
                             <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                                Pilih jenjang dan level yang ingin kamu pelajari. Tidak memerlukan kode kelas dari
+                                Cari dan pilih materi pemrograman yang ingin kamu pelajari. Tidak memerlukan kode kelas dari
                                 guru—langsung selesaikan tantangan dan kumpulkan bintang!
                             </p>
                         </div>
@@ -255,7 +255,7 @@
                     </div>
 
                     <div class="relative z-10 flex flex-wrap items-center gap-3 pt-2">
-                        <a href="{{ route('level-view') }}"
+                        <a href="{{ route('murid.mandiri') }}"
                             class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-xs sm:text-sm px-6 py-3 shadow-md transition-all">
                             <span>Mulai Belajar</span>
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -387,7 +387,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             @foreach ($joinedClasses as $class)
                                 @php
-                                    $isDemoClass = ($class->code ?? '') === 'DEMO-PAWTH';
+                                    $isDemoClass = $class->join_code === 'DEMOPWT';
                                 @endphp
                                 <div
                                     class="group rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-blue-300 p-5 transition-all hover:shadow-md flex flex-col justify-between gap-4">
@@ -418,10 +418,10 @@
                                     <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
                                         <div class="text-[11px] font-bold text-slate-400">
                                             Kode: <span
-                                                class="font-extrabold text-blue-600">{{ $class->code ?? '—' }}</span>
+                                                class="font-extrabold text-blue-600">{{ $class->join_code ?? '—' }}</span>
                                         </div>
 
-                                        <a href="{{ route('level-view') }}"
+                                        <a href="{{ $isDemoClass ? route('level-view') : route('murid.peta-level', ['class_id' => $class->id]) }}"
                                             class="inline-flex items-center gap-1 text-xs font-extrabold text-blue-600 hover:text-blue-700 transition-colors">
                                             <span>Masuk Belajar</span>
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
@@ -447,7 +447,7 @@
                                 gurumu pada kolom di atas.
                             </p>
                             <div class="pt-2">
-                                <a href="{{ route('level-view') }}"
+                                <a href="{{ route('murid.mandiri') }}"
                                     class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-5 py-2.5 shadow-soft-blue transition-all">
                                     <span>Mulai Belajar Mandiri</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"

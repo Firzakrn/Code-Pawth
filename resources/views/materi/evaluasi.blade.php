@@ -1,10 +1,12 @@
 @extends('layouts.materi')
 
 @php
-    $evalPairCount = intdiv(count($demoDeck['items'] ?? []), 2);
+    $evalPairCount = intdiv(count($teacherDeck['items'] ?? $demoDeck['items'] ?? []), 2);
+    $passingScore = (int) ($teacherEvaluation->passing_score ?? 80);
+    $isClassEvaluation = isset($teacherEvaluation);
 @endphp
 
-@section('title', 'Evaluasi Mencocokkan — Code Pawth')
+@section('title', isset($teacherEvaluation) ? 'Evaluasi: ' . $teacherEvaluation->title . ' — Code Pawth' : 'Evaluasi Mencocokkan — Code Pawth')
 @section('materi_step', 'evaluasi')
 @section('materi_speech', 'Ayo cocokkan pasangan kartunya!')
 
@@ -39,7 +41,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="text-sm font-extrabold text-slate-900 leading-tight">Syarat Lulus: 80</div>
+                    <div class="text-sm font-extrabold text-slate-900 leading-tight">Syarat Lulus: {{ $passingScore }}</div>
                     <div class="text-[11px] text-slate-500 font-medium">Klik atau seret Domain ke Kodomain</div>
                 </div>
             </div>
@@ -68,13 +70,52 @@
     </div>
 @endsection
 
+@push('styles')
+<style>
+    /* Khusus papan Evaluasi Mencocokkan: 2 kolom nyata, tidak bergantung pada Tailwind JIT. */
+    #ev-layout-2-kolom.ev-split-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 20px !important;
+        align-items: start !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #ev-layout-2-kolom > .ev-main-panel,
+    #ev-layout-2-kolom > .ev-side-panel {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #ev-layout-2-kolom #matching-board {
+        margin: 0 !important;
+        max-width: none !important;
+    }
+    @media (min-width: 1080px) {
+        #ev-layout-2-kolom.ev-split-layout {
+            grid-template-columns: minmax(0, 1fr) 320px !important;
+        }
+    }
+    @media (max-width: 1079px) {
+        #ev-layout-2-kolom.ev-split-layout {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+    }
+</style>
+@endpush
+
 @section('materi_content')
-    <div id="eval-scroll-container" onscroll="drawConnectionLines()"
-        class="flex-1 min-h-0 bg-white/95 backdrop-blur-xs rounded-3xl rounded-tl-xl border-2 border-white shadow-soft-card p-4 sm:p-5 flex flex-col gap-4 overflow-y-auto">
+    {{-- Dua panel seperti Flashcard: papan di kiri, petunjuk/mascot di kanan. --}}
+    <div id="ev-layout-2-kolom" class="ev-split-layout w-full pb-4">
+        <div id="eval-scroll-container" onscroll="drawConnectionLines()"
+            class="ev-main-panel min-w-0 bg-white/95 backdrop-blur-xs rounded-3xl rounded-tl-xl border-2 border-white shadow-soft-card p-4 sm:p-5 flex flex-col gap-4 overflow-visible">
 
         <!-- Judul Instruksi Evaluasi -->
-        <div class="flex items-center justify-center pt-1 pb-2 border-b border-slate-100 shrink-0">
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 text-center">
+        <div class="flex items-center justify-start pt-1 pb-2 border-b border-slate-100 shrink-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 text-left">
                 <span
                     class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 inline-flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -88,10 +129,10 @@
         </div>
 
         <!-- Papan Pencocokan + Overlay Garis SVG -->
-        <div id="matching-board" class="relative my-auto max-w-4xl w-full mx-auto py-1">
+        <div id="matching-board" class="relative w-full py-3">
             <svg id="match-lines-svg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
 
-            <div class="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-12 items-start">
+            <div class="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-5 items-start">
                 <!-- Kolom Kiri: Domain (front.isi_materi) -->
                 <div class="md:col-span-5 space-y-2.5">
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 px-1">
@@ -136,6 +177,43 @@
             </div>
         </div>
 
+        </div>
+
+        {{-- Panel kanan tetap terlihat seperti kartu pendamping Flashcard. --}}
+        <aside id="ev-panduan-kanan" class="ev-side-panel min-w-0 self-start rounded-3xl border-2 border-white bg-white/95 p-5 sm:p-6 shadow-soft-card flex flex-col items-center text-center gap-4">
+            <span class="self-start inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-600">
+                <span class="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
+                Evaluasi Mencocokkan
+            </span>
+
+            <div class="flex h-40 w-40 items-center justify-center rounded-full border border-blue-100 bg-blue-50/70">
+                <img src="{{ asset('images/mascot_think.png') }}" alt="Maskot CodePawth"
+                    class="h-32 w-32 object-contain">
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xl font-extrabold leading-snug text-slate-900">Ayo cocokkan pasangannya!</h3>
+                <p class="text-sm leading-relaxed text-slate-500">
+                    Pilih atau seret isi Domain di sebelah kiri ke Kodomain yang cocok di sebelah kanan.
+                </p>
+            </div>
+
+            <div class="w-full rounded-2xl border border-blue-100 bg-blue-50/60 p-4 text-left space-y-3">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                    <span>Pasangan terhubung</span>
+                    <span id="ev-side-pair-counter" class="font-extrabold text-blue-600">0 / {{ $evalPairCount }}</span>
+                </div>
+                <div class="h-2.5 overflow-hidden rounded-full bg-blue-100">
+                    <div id="ev-side-progress-bar" class="h-full w-0 rounded-full bg-blue-600 transition-all duration-300"></div>
+                </div>
+                <p class="text-xs text-slate-500">Nilai minimal lulus: <strong class="text-slate-800">{{ $passingScore }}</strong></p>
+            </div>
+
+            <div class="w-full rounded-2xl bg-slate-50 px-4 py-3 text-left text-xs leading-relaxed text-slate-600">
+                <strong class="mb-1 block text-slate-800">Petunjuk:</strong>
+                Setelah semua pasangan terhubung, klik tombol <strong>Periksa Jawaban</strong> di bawah papan.
+            </div>
+        </aside>
     </div>
 
     <!-- MODAL HASIL EVALUASI -->
@@ -193,6 +271,10 @@
 
 @push('scripts')
     <script>
+        const passingScore = @json($passingScore);
+        const isClassEvaluation = @json($isClassEvaluation);
+        const evaluationReturnUrl = @json($evaluationReturnUrl ?? null);
+
         const evalSvgIcons = {
             monitor: `<svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>`,
             keyboard: `<svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 15h8"/></svg>`,
@@ -439,6 +521,10 @@
 
             document.getElementById('ev-pair-counter').textContent = `${pairedCount} / ${total}`;
             document.getElementById('ev-progress-bar').style.width = `${pct}%`;
+            const sideCount = document.getElementById('ev-side-pair-counter');
+            const sideBar = document.getElementById('ev-side-progress-bar');
+            if (sideCount) sideCount.textContent = `${pairedCount} / ${total}`;
+            if (sideBar) sideBar.style.width = `${pct}%`;
 
             document.getElementById('btn-check-answers').disabled = (pairedCount < total) || isChecked;
         }
@@ -467,8 +553,13 @@
             });
 
             const total = pairedCards.length;
-            const score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
-            const stars = score === 100 ? 3 : (score >= 80 ? 2 : (score >= 50 ? 1 : 0));
+            let score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            let savedClass = null;
+            if (window.CLASS_LEARNING?.evaluationUrl) {
+                try {savedClass=await window.CLASS_LEARNING.post(window.CLASS_LEARNING.evaluationUrl,{answers:matches});score=savedClass.score;}
+                catch(error){isChecked=false;updateProgressUI();alert(error.message);return;}
+            }
+            const stars = savedClass ? savedClass.stars : (score === 100 ? 3 : (score >= passingScore ? 2 : (score >= 50 ? 1 : 0)));
 
             document.getElementById('ev-score-display').textContent = score;
             renderColumns();
@@ -483,7 +574,10 @@
 
             let progressNotice = '';
 
-            if (score >= 80) {
+            if (score >= passingScore) {
+                if (isClassEvaluation) {
+                    progressNotice = savedClass ? (savedClass.completed ? `Level tuntas! ${savedClass.stars} bintang berhasil disimpan.` : 'Nilai tersimpan. Lanjutkan tahapan yang belum selesai.') : 'Pratinjau guru — nilai tidak disimpan.';
+                } else {
                 try {
                     const saveMode = await saveLevelCompletion(jenjang, levelId, score, stars);
                     if (saveMode === 'account') {
@@ -497,6 +591,7 @@
                         'Skor berhasil dihitung, tetapi progres gagal disimpan. Coba lagi setelah koneksi pulih.';
                     console.error('Gagal menyimpan progres:', error);
                 }
+                }
 
                 if (modalMascotImg) modalMascotImg.src = "{{ asset('images/mascot_happy.png') }}";
                 document.getElementById('modal-result-title').textContent = 'Selamat, Kamu Lulus!';
@@ -508,18 +603,20 @@
                 document.getElementById('modal-result-title').textContent = isTimeout ? 'Waktu Habis!' :
                     'Hampir Berhasil!';
                 document.getElementById('modal-result-desc').textContent =
-                    'Raih skor minimal 80 untuk membuka level berikutnya. Yuk coba cocokkan lagi!';
+                    `Raih skor minimal ${passingScore} untuk lulus. Yuk coba cocokkan lagi!`;
                 if (mascotSpeech) mascotSpeech.textContent = 'Jangan menyerah, ayo coba cocokkan lagi!';
             }
 
             if (
-                score >= 80 &&
+                score >= passingScore &&
+                !isClassEvaluation &&
                 window.MATERI_CTX.isDemoPreview &&
                 !window.MATERI_CTX.canSaveProgress
             ) {
                 document.getElementById('demo-progress-login')?.classList.remove('hidden');
             }
 
+            if(savedClass){const c=document.getElementById('modal-continue-btn');if(c)c.href=savedClass.next_url; if(!savedClass.passed)document.getElementById('modal-result-desc').textContent+=' Nilai sudah tersimpan.';}
             const modal = document.getElementById('eval-result-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -659,23 +756,30 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('modal-continue-btn').href = levelViewUrl;
+            const target = evaluationReturnUrl
+                ? new URL(evaluationReturnUrl, window.location.origin)
+                : new URL(levelViewUrl, window.location.origin);
+
+            if (!evaluationReturnUrl) {
+                target.searchParams.set('jenjang', jenjang);
+                target.searchParams.set('level', levelId);
+            }
+
+            const continueBtn = document.getElementById('modal-continue-btn');
+            if (continueBtn) {
+                continueBtn.href = target.toString();
+                if (isClassEvaluation) {
+                    const label = continueBtn.querySelector('span');
+                    if (label) label.textContent = 'Kembali ke Peta / Dashboard';
+                }
+            }
+
+            if (isClassEvaluation) {
+                const backLink = document.getElementById('materi-back-map');
+                if (backLink) backLink.href = target.toString();
+            }
+
             initEvaluation();
-
-            window.addEventListener('resize', drawConnectionLines);
-            document.getElementById('sidebar-toggle-btn')?.addEventListener('click', () => {
-                setTimeout(drawConnectionLines, 320);
-            });
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const continueUrl = new URL(levelViewUrl, window.location.origin);
-            continueUrl.searchParams.set('jenjang', jenjang);
-            continueUrl.searchParams.set('level', levelId);
-            document.getElementById('modal-continue-btn').href = continueUrl.toString();
-
-            initEvaluation();
-
             window.addEventListener('resize', drawConnectionLines);
             document.getElementById('sidebar-toggle-btn')?.addEventListener('click', () => {
                 setTimeout(drawConnectionLines, 320);

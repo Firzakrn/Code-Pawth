@@ -116,7 +116,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="relative z-10 px-5 sm:px-7 pt-3 pb-1 flex items-center justify-between shrink-0">
-        <a href="{{ url('/level-view') }}"
+        <a href="{{ auth()->user()?->role === 'murid' ? route('murid.mandiri') : url('/level-view') }}"
             class="inline-flex items-center gap-2 text-slate-700 hover:text-blue-600 font-bold text-sm transition-colors group">
             <span
                 class="w-7 h-7 rounded-full bg-white shadow-2xs border border-slate-200/80 flex items-center justify-center group-hover:border-blue-300 group-hover:-translate-x-0.5 transition-all">
@@ -125,7 +125,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </span>
-            <span>Peta Level</span>
+            <span>{{ auth()->user()?->role === 'murid' ? 'Belajar Mandiri' : 'Peta Level' }}</span>
         </a>
 
         <div class="flex items-center gap-2.5">
@@ -269,6 +269,7 @@
                         class="kc-source-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 transition-all cursor-pointer">
                         Kelas Gurumu
                     </button>
+                    <button type="button" data-source="public" onclick="selectKcSource('public')" class="kc-source-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-600 transition-all cursor-pointer">Materi Publik</button>
                 </div>
 
                 <!-- Filter Level / Kelas -->
@@ -297,6 +298,9 @@
             </div>
         </div>
 
+        @if(auth()->user()?->role === 'murid')
+            <div class="relative z-10 px-1 py-2"><a href="{{ route('murid.mandiri.history') }}" class="inline-flex rounded-full bg-blue-600 px-5 py-2.5 text-xs font-extrabold text-white">Riwayat Belajar Mandiri &amp; Nilai Pribadi →</a></div>
+        @endif
         <!-- Area Konten Scrollable -->
         <div id="kc-cards-scroll-area" onscroll="dimKcSearchIfHeaderHidden()"
             class="flex-1 min-h-0 overflow-y-auto pr-1 pb-4">
@@ -306,7 +310,7 @@
             <!-- Empty State -->
             <div id="kc-empty-state"
                 class="hidden bg-white/95 rounded-3xl border-2 border-white shadow-soft-card p-8 text-center flex-col items-center justify-center gap-3 mt-2">
-                <img src="{{ asset('images/mascot_sad.png') }}" alt="Tidak Ditemukan"
+                <img src="{{ asset('images/mascot_think.png') }}" alt="Tidak Ditemukan"
                     class="w-20 h-20 object-contain mx-auto">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Kartu Flashcard Tidak Ditemukan</h3>
@@ -330,7 +334,7 @@
             decks: @json($knowledgeCardDecks ?? []),
             serverProgress: @json($serverProgress ?? []),
             flashcardBaseUrl: @json(url('/materi/flashcard')),
-            levelViewUrl: @json(url('/level-view')),
+            levelViewUrl: @json(auth()->user()?->role === 'murid' ? route('murid.mandiri') : url('/level-view')),
             cardMascotUrl: @json(asset('images/mascot_dashboard.png')),
             mascotAssets: [
                 @json(asset('images/mascot_peek.png')),
@@ -461,7 +465,7 @@
                 const level = Number(deck.level || 1);
                 const normalizedKey = `${classCode}-${jenjang}-${level}`;
 
-                if (!unlockedKeys.has(normalizedKey)) {
+                if (sourceType !== 'public' && !unlockedKeys.has(normalizedKey)) {
                     return;
                 }
 
@@ -470,7 +474,7 @@
                 const hasCoding = Boolean(deck.hasCoding ?? (jenjang === 'SMA'));
                 const queryStr =
                     `jenjang=${jenjang}&level=${level}&flowchart=${hasFlowchart ? '1' : '0'}&coding=${hasCoding ? '1' : '0'}`;
-                const flashcardUrl = `${KC_DATA.flashcardBaseUrl}?${queryStr}`;
+                const flashcardUrl = deck.materialUrl || `${KC_DATA.flashcardBaseUrl}?${queryStr}`;
 
                 ALL_LEVEL_OPTIONS.push({
                     key: deckKey,
@@ -513,7 +517,8 @@
 
             const sourceOrder = {
                 codepawth: 1,
-                joined: 2
+                joined: 2,
+                public: 3
             };
             const jenjangOrder = {
                 SD: 1,
@@ -528,9 +533,10 @@
                 return a.level - b.level;
             });
 
-            const completedCount = ALL_LEVEL_OPTIONS.length;
+            const levelOptions = ALL_LEVEL_OPTIONS.filter(opt=>opt.sourceType!=='public');
+            const completedCount = levelOptions.length;
             const highestLevel = completedCount > 0 ?
-                Math.max(...ALL_LEVEL_OPTIONS.map(opt => Number(opt.level || 1))) :
+                Math.max(...levelOptions.map(opt => Number(opt.level || 1))) :
                 1;
 
             const levelTitleEl = document.getElementById('kc-user-level-title');
@@ -560,9 +566,9 @@
                 ALL_LEVEL_OPTIONS :
                 ALL_LEVEL_OPTIONS.filter(opt => opt.sourceType === selectedSource);
 
-            selectEl.innerHTML = `<option value="ALL">Semua Level (${filteredLevels.length})</option>` +
+            selectEl.innerHTML = `<option value="ALL">Semua Materi (${filteredLevels.length})</option>` +
                 filteredLevels.map(opt => {
-                    const labelPrefix = opt.sourceType === 'joined' ?
+                    const labelPrefix = opt.sourceType === 'public' ? `${opt.className} • ${opt.jenjang}` : opt.sourceType === 'joined' ?
                         `${opt.className} • Level ${opt.level}` :
                         `CodePawth (${opt.jenjang}) • Level ${opt.level}`;
                     return `<option value="${escapeHtml(opt.key)}">${escapeHtml(labelPrefix)} — ${escapeHtml(opt.levelTitle)}</option>`;
@@ -705,7 +711,8 @@
 
             const sourceOrder = {
                 codepawth: 1,
-                joined: 2
+                joined: 2,
+                public: 3
             };
             const jenjangOrder = {
                 SD: 1,
@@ -767,7 +774,7 @@
                     <span class="w-2 h-2 rounded-full ${idx === 0 ? theme.dot : 'bg-white/90 border border-blue-200'}"></span>
                 `).join('');
 
-                const badgeHeaderText = group.sourceType === 'joined' ?
+                const badgeHeaderText = group.sourceType === 'public' ? `${group.className} • ${group.jenjang}` : group.sourceType === 'joined' ?
                     `${group.className} • ${group.jenjang}` :
                     `Kelas CodePawth • ${group.jenjang}`;
 
@@ -805,7 +812,7 @@
                                     <!-- Konten Utama Landscape -->
                                     <div class="my-auto space-y-1">
                                         <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider text-blue-500">
-                                            Sisi Depan • ${escapeHtml(card.jenjang)} Level ${card.level}
+                                            Sisi Depan • ${escapeHtml(card.jenjang)} ${card.sourceType==='public'?'Publik':'Level '+card.level}
                                         </span>
                                         <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight break-words leading-snug">
                                             ${escapeHtml(card.frontIsi)}
@@ -939,7 +946,7 @@
                             </span>
 
                             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 shrink-0">
-                                Level ${group.level}
+                                ${group.sourceType==='public'?'Materi Publik':'Level '+group.level}
                             </h2>
 
                             <span class="px-3 py-0.5 rounded-full bg-white/95 border border-white text-xs font-bold text-slate-700 shadow-2xs truncate max-w-full">
@@ -955,7 +962,7 @@
 
                         <img
                             src="${mascotSrc}"
-                            alt="Maskot Level ${group.level}"
+                            alt="Maskot ${group.sourceType==='public'?'Materi Publik':'Level '+group.level}"
                             class="pointer-events-none absolute -top-4 right-3 sm:right-5 w-16 h-14 sm:w-20 sm:h-16 object-contain object-bottom drop-shadow-xs z-20"
                         >
                     </div>

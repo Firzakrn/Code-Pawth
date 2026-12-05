@@ -9,30 +9,54 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('learning_materials', function (Blueprint $table) {
+
             $table->id();
 
+            // Guru pembuat materi
             $table->foreignId('teacher_id')
                 ->constrained('users')
                 ->cascadeOnDelete();
 
+            // Kelas tujuan (boleh kosong untuk draft)
             $table->foreignId('learning_class_id')
                 ->nullable()
                 ->constrained('learning_classes')
                 ->nullOnDelete();
 
-            $table->string('title');
+            // Informasi materi
+            $table->string('title', 255);
+
+            // flashcard, artikel, coding, foto
             $table->string('type', 30);
-            $table->string('level', 10);
-            $table->string('status', 20)->default('draft');
+
+            // SD, SMP, SMA
+            $table->string('level', 20);
+
+            // draft atau published
+            $table->string('status', 20)
+                ->default('draft');
+
+            // Isi materi dalam format JSON
             $table->json('content');
 
             $table->timestamps();
 
-            $table->index(['teacher_id', 'type']);
-            $table->index(['learning_class_id', 'status']);
+            // Mempercepat pencarian materi Guru
+            $table->index([
+                'teacher_id',
+                'type',
+            ]);
+
+            $table->index([
+                'learning_class_id',
+                'status',
+            ]);
         });
     }
 
+    /**
+     * Membatalkan pembuatan tabel.
+     */
     public function down(): void
     {
         Schema::dropIfExists('learning_materials');

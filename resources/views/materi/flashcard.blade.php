@@ -156,7 +156,7 @@
                             <!-- Ilustrasi Maskot di Sisi Depan -->
                             <div
                                 class="hidden sm:flex relative z-10 w-32 h-32 lg:w-36 lg:h-36 shrink-0 items-center justify-center">
-                                <img src="{{ asset('images/mascot_dashboard.png') }}" alt="Ilustrasi Konsep"
+                                <img id="frontCardMascot" src="{{ asset('images/mascot_dashboard.png') }}" alt="Ilustrasi Konsep"
                                     class="w-full h-full object-contain drop-shadow-sm">
                             </div>
                         </div>
@@ -304,6 +304,29 @@
 
         // Ambil pasangan kartu (front + back) langsung dari layout materi
         const pairedCards = window.getPairedMateriCards();
+        const mascotBase = @json(asset('images'));
+        const validMascots = [
+            'guru_cheers.png',
+            'guru_grade.png',
+            'guru_konten.png',
+            'guru_peek.png',
+            'guru_think.png',
+            'mascot_add_class.png',
+            'mascot_angry.png',
+            'mascot_card.png',
+            'mascot_cheers.png',
+            'mascot_class.png',
+            'mascot_dashboard.png',
+            'mascot_happy.png',
+            'mascot_join.png',
+            'mascot_loveya.png',
+            'mascot_peek.png',
+            'mascot_peeking.png',
+            'mascot_run.png',
+            'mascot_shock.png',
+            'mascot_think.png',
+            'mascot_what.png'
+        ];
         const {
             hasFlowchart,
             flowchartUrl,
@@ -313,6 +336,7 @@
         let currentIndex = 0;
         let isFlipped = false;
         let visitedSet = new Set([0]);
+        window.CLASS_LEARNING?.bindCompletion('cta-next-stage-btn',()=>visitedSet.size >= pairedCards.length && pairedCards.length>0);
 
         function updateNextStepLockState(isCompleted) {
             const sideCard = document.getElementById('next-stage-card');
@@ -323,10 +347,17 @@
             const ctaText = document.getElementById('cta-next-stage-text');
             const mascotSpeech = document.getElementById('materi-mascot-speech');
 
-            const nextUrl = hasFlowchart ? flowchartUrl : evaluasiUrl;
+            const ctx = window.MATERI_CTX;
+            const classEvaluationReady = ctx.teacherHasEvaluation && ctx.teacherEvaluationReady;
+            const classNextReady = !ctx.teacherHasEvaluation && ctx.teacherNextLevelPlayable && ctx.teacherNextLevelUrl;
+            const nextUrl = ctx.teacherLevelMode
+                ? (classEvaluationReady ? evaluasiUrl : (classNextReady ? ctx.teacherNextLevelUrl : ctx.levelViewUrl))
+                : (hasFlowchart ? flowchartUrl : evaluasiUrl);
             const nextTabId = hasFlowchart ? 'nav-tab-flowchart' : 'nav-tab-evaluasi';
             const nextIconId = hasFlowchart ? 'nav-tab-flowchart-icon' : 'nav-tab-evaluasi-icon';
-            const nextLabel = hasFlowchart ? 'Mulai Susun Flowchart' : 'Mulai Evaluasi';
+            const nextLabel = ctx.teacherLevelMode
+                ? (classEvaluationReady ? 'Lanjut ke Evaluasi' : (classNextReady ? 'Lanjut ke Level Berikutnya' : (ctx.publicLearning ? 'Selesaikan Materi' : 'Kembali ke Peta Level')))
+                : (hasFlowchart ? 'Mulai Susun Flowchart' : 'Mulai Evaluasi');
 
             if (isCompleted) {
                 window.unlockMateriTab(nextTabId, nextIconId, nextLabel);
@@ -338,7 +369,7 @@
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
                     <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd"/>
                 </svg>
-                <span>${hasFlowchart ? 'Flowchart Siap!' : 'Evaluasi Siap!'}</span>
+                <span>${ctx.teacherLevelMode ? 'Materi Selesai!' : (hasFlowchart ? 'Flowchart Siap!' : 'Evaluasi Siap!')}</span>
             `;
 
                 sideHeading.textContent = hasFlowchart ?
@@ -349,6 +380,11 @@
                     'Susun blok simbol flowchart sesuai alur logika, lalu lanjut ke Evaluasi!' :
                     'Cocokkan isi materi depan (Domain) dengan sisi belakangnya (Kodomain)!';
 
+                if (ctx.teacherLevelMode) {
+                    sideHeading.textContent = 'Materi selesai!';
+                    sideDesc.textContent = classEvaluationReady ? 'Lanjutkan evaluasi di level ini.'
+                        : (ctx.teacherHasEvaluation ? 'Evaluasi belum tersedia.' : 'Lanjutkan petualangan belajarmu.');
+                }
                 ctaBtn.href = nextUrl;
                 ctaBtn.dataset.locked = 'false';
                 ctaBtn.className =
@@ -361,7 +397,7 @@
             `;
 
                 if (mascotSpeech) {
-                    mascotSpeech.textContent = hasFlowchart ?
+                    mascotSpeech.textContent = ctx.teacherLevelMode ? 'Semua kartu sudah dipelajari!' : hasFlowchart ?
                         'Kartu selesai! Lanjut susun Flowchart dulu ya!' :
                         'Semua kartu sudah dipelajari! Ayo lanjut Evaluasi!';
                 }
@@ -381,6 +417,11 @@
             const pair = pairedCards[currentIndex];
             const front = pair.front;
             const back = pair.back;
+
+            const mascot = validMascots.includes(front.mascot)
+                ? front.mascot
+                : 'mascot_dashboard.png';
+            document.getElementById('frontCardMascot').src = mascotBase + '/' + mascot;
 
             visitedSet.add(currentIndex);
             isFlipped = false;

@@ -175,7 +175,7 @@
                             </span>
                         </div>
                         <p id="banner-jenjang-subtitle" class="text-xs text-slate-500 truncate">
-                            {{ count($initialLevels) }} level materi demo tersedia.
+                            {{ count($initialLevels) }} level belajar mandiri tersedia.
                         </p>
                     </div>
                     <span
@@ -222,6 +222,162 @@
                             </svg>
                         </button>
                     @endforeach
+
+{{-- PILIHAN BELAJAR BERSAMA GURU --}}
+<div class="mt-2 pt-2 border-t border-blue-100">
+
+    <details id="belajar-bersama-guru"
+        class="group"
+        @if($errors->has('join_code') || session('success')) open @endif>
+
+        <summary
+            class="list-none cursor-pointer rounded-xl
+                   px-3.5 py-3 hover:bg-blue-50
+                   transition-all">
+
+            <div class="flex items-center gap-3">
+
+                <div
+                    class="w-10 h-10 rounded-xl bg-blue-100
+                           flex items-center justify-center
+                           text-xl shrink-0">
+                    👩‍🏫
+                </div>
+
+                <div class="flex-1">
+                    <p class="text-sm font-extrabold text-blue-700">
+                        Belajar Bersama Guru
+                    </p>
+
+                    <p class="text-[11px] text-slate-500">
+                        Gabung menggunakan kode kelas Guru
+                    </p>
+                </div>
+
+                <span class="text-blue-500 text-xs
+                             group-open:rotate-180
+                             transition-transform">
+                    ▼
+                </span>
+
+            </div>
+        </summary>
+
+        <div class="px-3 pb-3 pt-2">
+
+            @auth
+
+                @if(auth()->user()->role === 'murid')
+
+                    <form action="{{ route('murid.kelas.join') }}"
+                        method="POST"
+                        class="space-y-3">
+
+                        @csrf
+
+                        <label for="kode-kelas-guru"
+                            class="block text-xs font-bold
+                                   text-slate-700">
+                            Masukkan Kode Kelas
+                        </label>
+
+                        <input
+                            type="text"
+                            id="kode-kelas-guru"
+                            name="join_code"
+                            value="{{ old('join_code') }}"
+                            placeholder="Contoh: GT7VVVK"
+                            maxlength="7"
+                            minlength="7"
+                            pattern="[A-Za-z0-9]{7}"
+                            autocomplete="off"
+                            required
+                            oninput="this.value = this.value.toUpperCase()"
+                            class="w-full rounded-xl border
+                                   border-blue-200 bg-white
+                                   px-4 py-3 text-sm
+                                   font-bold uppercase
+                                   tracking-widest
+                                   text-slate-800
+                                   outline-none
+                                   focus:border-blue-500
+                                   focus:ring-2
+                                   focus:ring-blue-100"
+                        >
+
+                        @error('join_code')
+                            <p class="text-xs text-red-600">
+                                {{ $message }}
+                            </p>
+                        @enderror
+
+                        @if(session('success'))
+                            <div class="rounded-xl bg-green-50
+                                        border border-green-200
+                                        p-3 text-xs text-green-700">
+
+                                {{ session('success') }}
+
+                                <a href="{{ route('murid.dashboard') }}"
+                                   class="block mt-2 font-bold underline">
+                                    Lihat Kelas Saya
+                                </a>
+                            </div>
+                        @endif
+
+                        <button type="submit"
+                            class="w-full rounded-xl
+                                   bg-blue-600
+                                   hover:bg-blue-700
+                                   text-white
+                                   py-3 text-sm
+                                   font-extrabold
+                                   transition-all">
+
+                            Gabung Kelas →
+                        </button>
+
+                    </form>
+
+                @else
+
+                    <p class="text-xs text-slate-600">
+                        Fitur gabung kelas hanya untuk akun Murid.
+                        Gunakan akun Murid untuk bergabung.
+                    </p>
+
+                @endif
+
+            @else
+
+                <p class="text-xs text-slate-600 mb-3">
+                    Masuk sebagai Murid terlebih dahulu
+                    untuk bergabung ke kelas Guru.
+                </p>
+
+                <a href="{{ route('login') }}"
+                    class="block text-center rounded-xl
+                           bg-blue-600 text-white
+                           font-bold text-xs py-3">
+                    Masuk sebagai Murid
+                </a>
+
+            @endauth
+
+        </div>
+
+    </details>
+</div>
+
+{{-- BUKA DROPDOWN LAGI SETELAH SUBMIT KODE --}}
+@if($errors->has('join_code') || session('success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleJenjangDropdown(true);
+        });
+    </script>
+@endif
+
                 </div>
             </div>
 
@@ -838,8 +994,8 @@
             document.getElementById('banner-jenjang-title').textContent = jenjang;
             document.getElementById('banner-level-count').textContent = `${levelsData.length} Level`;
             document.getElementById('banner-jenjang-subtitle').textContent = levelsData.length ?
-                `${levelsData.length} level materi demo tersedia.` :
-                'Materi demo untuk jenjang ini belum tersedia.';
+                `${levelsData.length} level belajar mandiri tersedia.` :
+                'Materi belajar mandiri untuk jenjang ini belum tersedia.';
 
             // Highlight item aktif di dropdown jenjang
             document.querySelectorAll('.jenjang-option-btn').forEach(btn => {
