@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LearningClass;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -36,6 +37,9 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+
+        // Masukkan murid ke Kelas Demo jika belum tergabung ke kelas mana pun
+        $this->enrollDemoClassIfNeeded(Auth::user());
 
         return redirect()->route('dashboard');
     }
@@ -89,6 +93,9 @@ class AuthController extends Controller
 
         Auth::login($user);
 
+        // Masukkan murid baru ke Kelas Demo CodePawth secara otomatis
+        $this->enrollDemoClassIfNeeded($user);
+
         $request->session()->regenerate();
 
         return redirect()
@@ -104,5 +111,27 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    /**
+     * Enroll a student in the demo class when it exists and they have no class yet.
+     */
+    private function enrollDemoClassIfNeeded(?User $user): void
+    {
+        if (!$user || $user->role !== 'murid') {
+            return;
+        }
+
+        if ($user->joinedClasses()->exists()) {
+            return;
+        }
+
+        $demoClass = LearningClass::query()
+            ->where('name', 'Kelas Demo CodePawth')
+            ->first();
+
+        if ($demoClass) {
+            $user->joinedClasses()->attach($demoClass->id);
+        }
     }
 }

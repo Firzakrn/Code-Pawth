@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
@@ -50,6 +52,11 @@ class User extends Authenticatable
             'user_id',
             'learning_class_id'
         )->withTimestamps();
+    }
+
+    public function studentLevelProgresses(): HasMany
+    {
+        return $this->hasMany(StudentLevelProgress::class);
     }
 
     public function isStudent(): bool

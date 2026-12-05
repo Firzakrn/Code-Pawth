@@ -1,343 +1,209 @@
 @extends('layouts.app')
 
 @php
-    $jenjangParam = strtoupper(request('jenjang', 'SD'));
+    // MODE KELAS GURU: hanya 1 materi, 1 evaluasi, atau kombinasi keduanya.
+    // TeacherEvaluationController versi sekarang mengirim $teacherMaterial sebagai alias
+    // LearningEvaluation, maka identifikasi menggunakan instanceof agar tidak tertukar.
+    $kelasEvaluation = ($teacherEvaluation ?? null) instanceof \App\Models\LearningEvaluation
+        ? $teacherEvaluation : null;
+    $kelasMaterial = ($teacherMaterial ?? null) instanceof \App\Models\LearningMaterial
+        ? $teacherMaterial : null;
+    $kelasReference = $kelasEvaluation ?? $kelasMaterial;
+    $isKelasGuru = $kelasReference !== null;
+    $isPublicLearning = $kelasReference?->visibility === 'public';
+
+    $jenjangParam = strtoupper($kelasReference?->level ?? request('jenjang', 'SD'));
     $levelParam = (int) request('level', 1);
+    $isAdvancedJenjang = in_array($jenjangParam, ['SMP', 'SMA'], true);
 
-    $isAdvancedJenjang = in_array($jenjangParam, ['SMP', 'SMA']);
-
-    $hasFlowchart = request()->has('flowchart')
+    // Untuk kelas Guru, bentuk tab ditentukan isi database, BUKAN jenjang.
+    // Pada belajar mandiri, seluruh perilaku lama tetap dipertahankan.
+    $hasFlowchart = !$isKelasGuru && (request()->has('flowchart')
         ? filter_var(request('flowchart'), FILTER_VALIDATE_BOOLEAN)
-        : $isAdvancedJenjang;
+        : $isAdvancedJenjang);
+    $hasCoding = !$isKelasGuru && (request()->has('coding')
+        ? filter_var(request('coding'), FILTER_VALIDATE_BOOLEAN)
+        : $isAdvancedJenjang);
 
-    $hasCoding = request()->has('coding') ? filter_var(request('coding'), FILTER_VALIDATE_BOOLEAN) : $isAdvancedJenjang;
+    $kelasPilihan = match ($jenjangParam) {
+        'SD' => range(1, 6),
+        'SMP' => range(7, 9),
+        'SMA' => range(10, 12),
+        default => [],
+    };
+    $kelasDariUrl = filter_var(request('kelas'), FILTER_VALIDATE_INT);
+    $kelasParam = in_array($kelasDariUrl, $kelasPilihan, true) ? $kelasDariUrl : null;
 
     $materiQuery =
         "jenjang={$jenjangParam}&level={$levelParam}&flowchart=" .
         ($hasFlowchart ? '1' : '0') .
-        '&coding=' .
-        ($hasCoding ? '1' : '0');
+        '&coding=' . ($hasCoding ? '1' : '0') .
+        ($kelasParam !== null ? '&kelas=' . $kelasParam : '');
     $currentStep = trim($__env->yieldContent('materi_step', 'flashcard'));
-
-    // =========================================================================
-    // DATA MATERI TERPUSAT (SIAP MIGRASI KE DATABASE)
-    // =========================================================================
-    $materiCatalog = [
-        'SD-1' => [
-            'levelTitle' => 'Kenalan dengan Python',
-            'items' => [
-                [
-                    'id' => 1,
-                    'pair_id' => 1,
-                    'kategori' => 'front',
-                    'judul' => 'Fungsi Output',
-                    'main_materi' => 'Perintah dasar Python untuk mencetak informasi ke konsol',
-                    'isi_materi' => 'print()',
-                    'iconKey' => 'monitor',
-                ],
-                [
-                    'id' => 2,
-                    'pair_id' => 1,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Fungsi',
-                    'main_materi' => 'Contoh: print("Halo, CodePawth!")',
-                    'isi_materi' => 'Menampilkan teks atau hasil ke layar',
-                    'iconKey' => 'monitor',
-                ],
-                [
-                    'id' => 3,
-                    'pair_id' => 2,
-                    'kategori' => 'front',
-                    'judul' => 'Tipe Data Teks',
-                    'main_materi' => 'Jenis data yang diapit oleh tanda kutip dua atau satu',
-                    'isi_materi' => 'String (str)',
-                    'iconKey' => 'text',
-                ],
-                [
-                    'id' => 4,
-                    'pair_id' => 2,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Tipe Data',
-                    'main_materi' => 'Contoh: nama = "Budi Santoso"',
-                    'isi_materi' => 'Menyimpan data berupa teks atau kalimat',
-                    'iconKey' => 'text',
-                ],
-                [
-                    'id' => 5,
-                    'pair_id' => 3,
-                    'kategori' => 'front',
-                    'judul' => 'Tipe Data Angka',
-                    'main_materi' => 'Jenis data numerik tanpa koma desimal',
-                    'isi_materi' => 'Integer (int)',
-                    'iconKey' => 'number',
-                ],
-                [
-                    'id' => 6,
-                    'pair_id' => 3,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Tipe Data',
-                    'main_materi' => 'Contoh: umur = 12',
-                    'isi_materi' => 'Menyimpan angka bilangan bulat',
-                    'iconKey' => 'number',
-                ],
-                [
-                    'id' => 7,
-                    'pair_id' => 4,
-                    'kategori' => 'front',
-                    'judul' => 'Fungsi Masukan',
-                    'main_materi' => 'Perintah untuk membaca ketikan dari pengguna',
-                    'isi_materi' => 'input()',
-                    'iconKey' => 'keyboard',
-                ],
-                [
-                    'id' => 8,
-                    'pair_id' => 4,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Fungsi',
-                    'main_materi' => 'Contoh: kota = input("Asal kota: ")',
-                    'isi_materi' => 'Menerima masukan data dari pengguna',
-                    'iconKey' => 'keyboard',
-                ],
-            ],
-        ],
-
-        'SD-2' => [
-            'levelTitle' => 'Variabel & Operasi Hitung',
-            'items' => [
-                [
-                    'id' => 9,
-                    'pair_id' => 5,
-                    'kategori' => 'front',
-                    'judul' => 'Konsep Penyimpanan',
-                    'main_materi' => 'Nama pengenal untuk menampung nilai di memori',
-                    'isi_materi' => 'Variabel',
-                    'iconKey' => 'box',
-                ],
-                [
-                    'id' => 10,
-                    'pair_id' => 5,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Konsep',
-                    'main_materi' => 'Contoh: skor = 100',
-                    'isi_materi' => 'Tempat menyimpan nilai data sementara',
-                    'iconKey' => 'box',
-                ],
-                [
-                    'id' => 11,
-                    'pair_id' => 6,
-                    'kategori' => 'front',
-                    'judul' => 'Aritmatika Dasar',
-                    'main_materi' => 'Simbol untuk menggabungkan dua nilai bilangan',
-                    'isi_materi' => 'Operator +',
-                    'iconKey' => 'plus',
-                ],
-                [
-                    'id' => 12,
-                    'pair_id' => 6,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Operator',
-                    'main_materi' => 'Contoh: total = 15 + 5',
-                    'isi_materi' => 'Menjumlahkan dua nilai angka',
-                    'iconKey' => 'plus',
-                ],
-                [
-                    'id' => 13,
-                    'pair_id' => 7,
-                    'kategori' => 'front',
-                    'judul' => 'Logika Kontrol',
-                    'main_materi' => 'Struktur perulangan dengan jumlah langkah tertentu',
-                    'isi_materi' => 'for i in range(5):',
-                    'iconKey' => 'loop',
-                ],
-                [
-                    'id' => 14,
-                    'pair_id' => 7,
-                    'kategori' => 'back',
-                    'judul' => 'Perulangan',
-                    'main_materi' => 'Menjalankan blok kode berulang kali tanpa menulis ulang',
-                    'isi_materi' => 'Mengulang suatu langkah secara otomatis',
-                    'iconKey' => 'loop',
-                ],
-                [
-                    'id' => 15,
-                    'pair_id' => 8,
-                    'kategori' => 'front',
-                    'judul' => 'Catatan Program',
-                    'main_materi' => 'Baris teks yang diabaikan saat program dijalankan',
-                    'isi_materi' => 'Komentar (#)',
-                    'iconKey' => 'note',
-                ],
-                [
-                    'id' => 16,
-                    'pair_id' => 8,
-                    'kategori' => 'back',
-                    'judul' => 'Penjelasan Catatan',
-                    'main_materi' => 'Contoh: # Ini komentar program',
-                    'isi_materi' => 'Memberi catatan penjelasan pada kode',
-                    'iconKey' => 'note',
-                ],
-            ],
-        ],
-
-        'SMP-1' => [
-            'levelTitle' => 'Simbol Dasar Flowchart',
-            'items' => [
-                [
-                    'id' => 101,
-                    'pair_id' => 101,
-                    'kategori' => 'front',
-                    'judul' => 'Simbol Terminator',
-                    'main_materi' => 'Simbol berbentuk kapsul di ujung awal dan akhir diagram',
-                    'isi_materi' => 'Mulai / Selesai',
-                    'iconKey' => 'box',
-                ],
-                [
-                    'id' => 102,
-                    'pair_id' => 101,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Terminator',
-                    'main_materi' => 'Setiap flowchart wajib diawali dan diakhiri simbol ini',
-                    'isi_materi' => 'Menandai titik awal dan akhir aliran flowchart',
-                    'iconKey' => 'box',
-                ],
-                [
-                    'id' => 103,
-                    'pair_id' => 102,
-                    'kategori' => 'front',
-                    'judul' => 'Simbol Data',
-                    'main_materi' => 'Simbol berbentuk jajar genjang untuk interaksi data',
-                    'isi_materi' => 'Input / Output',
-                    'iconKey' => 'keyboard',
-                ],
-                [
-                    'id' => 104,
-                    'pair_id' => 102,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Simbol Data',
-                    'main_materi' => 'Contoh: Input bilangan atau Output Genap',
-                    'isi_materi' => 'Menerima masukan data atau menampilkan hasil',
-                    'iconKey' => 'keyboard',
-                ],
-                [
-                    'id' => 105,
-                    'pair_id' => 103,
-                    'kategori' => 'front',
-                    'judul' => 'Simbol Pengolahan',
-                    'main_materi' => 'Simbol berbentuk persegi panjang pada diagram alir',
-                    'isi_materi' => 'Proses',
-                    'iconKey' => 'monitor',
-                ],
-                [
-                    'id' => 106,
-                    'pair_id' => 103,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Simbol Proses',
-                    'main_materi' => 'Contoh: menghitung sisa bagi atau rumus luas',
-                    'isi_materi' => 'Menjalankan perhitungan atau pengolahan data',
-                    'iconKey' => 'monitor',
-                ],
-                [
-                    'id' => 107,
-                    'pair_id' => 104,
-                    'kategori' => 'front',
-                    'judul' => 'Simbol Decision',
-                    'main_materi' => 'Simbol berbentuk belah ketupat untuk percabangan logika',
-                    'isi_materi' => 'Kondisi',
-                    'iconKey' => 'branch',
-                ],
-                [
-                    'id' => 108,
-                    'pair_id' => 104,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Simbol Kondisi',
-                    'main_materi' => 'Memiliki dua jalur keluaran berdasarkan syarat',
-                    'isi_materi' => 'Menentukan cabang jalur Ya atau Tidak',
-                    'iconKey' => 'branch',
-                ],
-            ],
-        ],
-        'SMA-1' => [
-            'levelTitle' => 'Algoritma & Percabangan Python',
-            'items' => [
-                [
-                    'id' => 201,
-                    'pair_id' => 201,
-                    'kategori' => 'front',
-                    'judul' => 'Konversi Tipe Input',
-                    'main_materi' => 'Mengubah teks masukan pengguna menjadi bilangan bulat',
-                    'isi_materi' => 'int(input())',
-                    'iconKey' => 'keyboard',
-                ],
-                [
-                    'id' => 202,
-                    'pair_id' => 201,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Konversi',
-                    'main_materi' => 'Diperlukan sebelum melakukan operasi aritmatika atau perbandingan angka',
-                    'isi_materi' => 'Membaca input angka bilangan bulat',
-                    'iconKey' => 'keyboard',
-                ],
-                [
-                    'id' => 203,
-                    'pair_id' => 202,
-                    'kategori' => 'front',
-                    'judul' => 'Operator Modulus',
-                    'main_materi' => 'Menghitung sisa hasil pembagian dua bilangan',
-                    'isi_materi' => 'Operator %',
-                    'iconKey' => 'number',
-                ],
-                [
-                    'id' => 204,
-                    'pair_id' => 202,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Modulus',
-                    'main_materi' => 'Contoh: 8 % 2 menghasilkan 0 (habis dibagi)',
-                    'isi_materi' => 'Mencari sisa pembagian bilangan',
-                    'iconKey' => 'number',
-                ],
-                [
-                    'id' => 205,
-                    'pair_id' => 203,
-                    'kategori' => 'front',
-                    'judul' => 'Percabangan Bersyarat',
-                    'main_materi' => 'Struktur pemilihan jalur kode jika kondisi bernilai True',
-                    'isi_materi' => 'if ... else:',
-                    'iconKey' => 'branch',
-                ],
-                [
-                    'id' => 206,
-                    'pair_id' => 203,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Percabangan',
-                    'main_materi' => 'Menerjemahkan simbol belah ketupat pada flowchart ke Python',
-                    'isi_materi' => 'Menjalankan blok kode sesuai kondisi logika',
-                    'iconKey' => 'branch',
-                ],
-                [
-                    'id' => 207,
-                    'pair_id' => 204,
-                    'kategori' => 'front',
-                    'judul' => 'Aturan Indentasi',
-                    'main_materi' => 'Spasi menjorok ke dalam setelah tanda titik dua (:)',
-                    'isi_materi' => 'Indentasi (4 Spasi)',
-                    'iconKey' => 'note',
-                ],
-                [
-                    'id' => 208,
-                    'pair_id' => 204,
-                    'kategori' => 'back',
-                    'judul' => 'Fungsi Indentasi',
-                    'main_materi' => 'Menandakan baris kode berada di dalam blok if atau else',
-                    'isi_materi' => 'Menentukan cakupan blok perintah Python',
-                    'iconKey' => 'note',
-                ],
-            ],
-        ],
-    ];
-
+    $materiCatalog = config('codepawth_free_decks', []);
     $deckKey = "{$jenjangParam}-{$levelParam}";
     $fallbackKey = $hasFlowchart ? 'SMP-1' : 'SD-1';
-    $activeDeckData = $materiCatalog[$deckKey] ?? $materiCatalog[$fallbackKey];
+    $activeDeckData = $teacherDeck ?? ($isPublicLearning ? ['levelTitle'=>$kelasReference->title,'items'=>[]] : (
+        $materiCatalog[$deckKey] ?? $materiCatalog[$fallbackKey] ?? [
+            'levelTitle' => 'Materi Pembelajaran', 'items' => [],
+        ]
+    ));
+
+    $kelasLevel = null;
+    $kelasLevelMaterial = null;
+    $kelasLevelEvaluation = null;
+    $kelasTabs = [];
+    $kelasTabActive = $kelasEvaluation ? 'evaluation' : 'material';
+    $isGuruOwner = $isKelasGuru && auth()->check()
+        && (int) auth()->id() === (int) $kelasReference->teacher_id;
+
+    if ($isKelasGuru) {
+        // Pastikan level benar-benar milik kelas dan Guru yang sama.
+        if ($kelasReference->learning_level_id) {
+            $kelasLevel = \App\Models\LearningLevel::query()
+                ->where('teacher_id', $kelasReference->teacher_id)
+                ->where('learning_class_id', $kelasReference->learning_class_id)
+                ->find($kelasReference->learning_level_id);
+        }
+
+        if ($kelasLevel) {
+            $levelParam = (int) $kelasLevel->position;
+            $kelasLevelMaterial = \App\Models\LearningMaterial::query()
+                ->where('teacher_id', $kelasReference->teacher_id)
+                ->where('learning_class_id', $kelasReference->learning_class_id)
+                ->where('learning_level_id', $kelasLevel->id)
+                ->where('status', 'published')->orderBy('id')->first();
+
+            $kelasLevelEvaluation = \App\Models\LearningEvaluation::query()
+                ->where('teacher_id', $kelasReference->teacher_id)
+                ->where('learning_class_id', $kelasReference->learning_class_id)
+                ->where('learning_level_id', $kelasLevel->id)
+                ->where('status', 'published')->orderBy('id')->first();
+        }
+
+        if ($isPublicLearning) {
+            $kelasLevelMaterial = $kelasMaterial ?? ($kelasEvaluation ? \App\Services\PublicLearning::linkedMaterial($kelasEvaluation) : null);
+            $kelasLevelEvaluation = $kelasEvaluation ?? ($kelasMaterial ? \App\Services\PublicLearning::linkedEvaluation($kelasMaterial) : null);
+        }
+        // Guru boleh melihat konten miliknya sendiri yang masih draft.
+        if ($isGuruOwner) {
+            if ($kelasMaterial && !$kelasLevelMaterial) $kelasLevelMaterial = $kelasMaterial;
+            if ($kelasEvaluation && !$kelasLevelEvaluation) $kelasLevelEvaluation = $kelasEvaluation;
+        }
+
+        if ($kelasLevelMaterial) {
+            $kelasMaterialName = match ($kelasLevelMaterial->type) {
+                'flashcard' => 'Flashcard',
+                'artikel' => 'Artikel',
+                'foto' => 'Foto',
+                'coding' => 'Coding',
+                default => 'Materi',
+            };
+            $kelasTabs[] = [
+                'key' => 'material', 'label' => $kelasMaterialName,
+                'url' => route('materi.kelas.show', ['material' => $kelasLevelMaterial->id]),
+                'available' => true,
+            ];
+        }
+        if ($kelasLevelEvaluation) {
+            // Evaluasi tersedia jika halaman pengerjaannya sudah dibuat.
+            $isPlayableEvaluation = in_array(
+                $kelasLevelEvaluation->template,
+                ['matching', 'code_choice', 'flowchart'],
+                true
+            );
+            $kelasTabs[] = [
+                'key' => 'evaluation',
+                'label' => match ($kelasLevelEvaluation->template) {
+                    'matching' => 'Mencocokkan',
+                    'code_choice' => 'Quiz Pemrograman',
+                    'flowchart' => 'Flowchart',
+                    default => 'Evaluasi',
+                },
+                'url' => $isPlayableEvaluation
+                    ? route('evaluasi.kelas.show', ['evaluation' => $kelasLevelEvaluation->id])
+                    : null,
+                'available' => $isPlayableEvaluation,
+            ];
+        }
+
+        // Bila sebuah item draft sedang dipratinjau Guru tanpa level,
+        // tetap tampilkan satu tab untuk item saat ini saja.
+        if (!$kelasTabs && $isGuruOwner) {
+            $kelasTabs[] = [
+                'key' => $kelasTabActive,
+                'label' => $kelasTabActive === 'evaluation' ? 'Evaluasi' : 'Materi',
+                'url' => null,
+                'available' => true,
+            ];
+        }
+    }
+
+    $kelasBackUrl = $isKelasGuru
+        ? ($isGuruOwner
+            ? route('guru.peta-level', ['class_id' => $kelasReference->learning_class_id])
+            : route('murid.peta-level', ['class_id' => $kelasReference->learning_class_id]))
+        : url('/level-view') . '?jenjang=' . $jenjangParam
+            . ($kelasParam !== null ? '&kelas=' . $kelasParam : '');
+
+    if ($isPublicLearning) $kelasBackUrl = $isGuruOwner ? route('guru.materi.index') : route('murid.mandiri');
+
+    // Cari level BERIKUTNYA di kelas yang sama dengan konten terbit.
+    // Urutan selalu materi dulu, lalu evaluasi. Tidak melompati level yang
+    // sudah memiliki konten terbit tetapi belum tersedia halaman pengerjaannya.
+    $kelasNextLevelUrl = null;
+    $kelasHasNextLevel = false;
+    $kelasNextLevelPlayable = false;
+
+    if ($isKelasGuru && $kelasLevel) {
+        $nextLevels = \App\Models\LearningLevel::query()
+            ->where('teacher_id', $kelasReference->teacher_id)
+            ->where('learning_class_id', $kelasReference->learning_class_id)
+            ->where('position', '>', $kelasLevel->position)
+            ->orderBy('position')
+            ->get(['id']);
+
+        if ($nextLevels->isNotEmpty()) {
+            $nextIds = $nextLevels->pluck('id');
+            $nextMaterials = \App\Models\LearningMaterial::query()
+                ->where('teacher_id', $kelasReference->teacher_id)
+                ->where('learning_class_id', $kelasReference->learning_class_id)
+                ->whereIn('learning_level_id', $nextIds)
+                ->where('status', 'published')
+                ->orderBy('id')
+                ->get(['id', 'learning_level_id'])
+                ->keyBy('learning_level_id');
+            $nextEvaluations = \App\Models\LearningEvaluation::query()
+                ->where('teacher_id', $kelasReference->teacher_id)
+                ->where('learning_class_id', $kelasReference->learning_class_id)
+                ->whereIn('learning_level_id', $nextIds)
+                ->where('status', 'published')
+                ->orderBy('id')
+                ->get(['id', 'learning_level_id', 'template'])
+                ->keyBy('learning_level_id');
+
+            foreach ($nextLevels as $nextLevel) {
+                $nextMaterial = $nextMaterials->get($nextLevel->id);
+                $nextEvaluation = $nextEvaluations->get($nextLevel->id);
+                if (!$nextMaterial && !$nextEvaluation) continue;
+
+                $kelasHasNextLevel = true;
+                if ($nextMaterial) {
+                    $kelasNextLevelUrl = route('materi.kelas.show', ['material' => $nextMaterial->id]);
+                } elseif (in_array($nextEvaluation->template, ['matching', 'code_choice', 'flowchart'], true)) {
+                    $kelasNextLevelUrl = route('evaluasi.kelas.show', ['evaluation' => $nextEvaluation->id]);
+                }
+                $kelasNextLevelPlayable = $kelasNextLevelUrl !== null;
+                break;
+            }
+        }
+    }
+
+    $kelasEvaluationReady = in_array($kelasLevelEvaluation?->template, ['matching', 'code_choice', 'flowchart'], true);
+
+    $kelasEvaluationUrl = $isKelasGuru
+        ? (collect($kelasTabs)->firstWhere('key', 'evaluation')['url'] ?? $kelasBackUrl)
+        : url('/materi/evaluasi') . '?' . $materiQuery;
 @endphp
 
 @section('content')
@@ -360,7 +226,9 @@
 
     <!-- Top Navigation Bar (Format Awal) -->
     <header class="relative z-10 px-5 sm:px-7 pt-3 pb-1 flex items-center justify-between shrink-0">
-        <a id="materi-back-map" href="{{ url('/level-view') }}?jenjang={{ $jenjangParam }}"
+        
+<a id="materi-back-map"
+    href="{{ $kelasBackUrl }}"
             class="inline-flex items-center gap-2 text-slate-700 hover:text-blue-600 font-bold text-sm transition-colors group">
             <span
                 class="w-7 h-7 rounded-full bg-white shadow-2xs border border-slate-200/80 flex items-center justify-center group-hover:border-blue-300 group-hover:-translate-x-0.5 transition-all">
@@ -369,23 +237,23 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </span>
-            <span>Peta Level</span>
+            <span>{{ $isPublicLearning ? 'Belajar Mandiri' : 'Peta Level' }}</span>
         </a>
 
         <div class="flex items-center gap-2.5">
             <span
                 class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-blue-100 text-xs font-semibold text-slate-600 shadow-2xs">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Mode Tamu Aktif
+                {{ $isPublicLearning ? 'Belajar Mandiri' : ($isKelasGuru ? ($isGuruOwner ? 'Pratinjau Guru' : 'Belajar Bersama Guru') : (auth()->check() ? 'Mode Belajar Aktif' : 'Mode Tamu Aktif')) }}
             </span>
-            <a href="{{ url('/login') }}"
+            <a href="{{ auth()->check() ? route('dashboard') : url('/login') }}"
                 class="inline-flex items-center gap-1.5 bg-white hover:bg-blue-50 text-blue-600 border border-blue-200/80 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs transition-colors">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
                     <path fill-rule="evenodd"
                         d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z"
                         clip-rule="evenodd" />
                 </svg>
-                <span>Simpan Akun</span>
+                <span>{{ auth()->check() ? 'Dashboard' : 'Simpan Akun' }}</span>
             </a>
 
             <!-- Tombol Sembunyikan / Tampilkan Header Materi -->
@@ -421,11 +289,11 @@
                                 {{ $jenjangParam }}</h1>
                             <span id="materi-level-pill"
                                 class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">
-                                Level {{ $levelParam }}
+{{ $isPublicLearning ? 'Publik' : 'Level '.$levelParam }}
                             </span>
                         </div>
                         <p id="materi-level-subtitle" class="text-xs text-slate-500 truncate">
-                            {{ $activeDeckData['levelTitle'] }}</p>
+                            {{ $isKelasGuru ? ($kelasLevel?->title ?? $kelasReference->title) : $activeDeckData['levelTitle'] }}</p>
                     </div>
                 </div>
 
@@ -448,6 +316,52 @@
             <div class="flex items-end justify-between px-2 shrink-0">
                 <div class="flex items-center gap-1.5">
 
+                    @if ($isKelasGuru)
+                        {{-- TABS KELAS GURU: MAKSIMAL 1 MATERI + 1 EVALUASI --}}
+                        @foreach ($kelasTabs as $tab)
+                            @php
+                                $selected = $kelasTabActive === $tab['key'];
+                                $tabIsEvaluation = $tab['key'] === 'evaluation';
+                                $needUnlock = $tabIsEvaluation && !$selected
+                                    && $kelasLevelMaterial && !$isGuruOwner
+                                    && (!$isPublicLearning || !\App\Services\PublicLearning::materialDone(auth()->id(),$kelasLevelMaterial->id));
+                                $disabled = !$tab['available'];
+                                $tabIcon = $tabIsEvaluation ? 'evaluasi' : 'materi';
+                            @endphp
+                            @if ($selected)
+                                <div class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-t-2xl bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs">
+                                    @if($tabIsEvaluation)
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+                                    @else
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zM12 6v14"/></svg>
+                                    @endif
+                                    <span>{{ $tab['label'] }}</span>
+                                </div>
+                            @elseif($disabled)
+                                <span title="Halaman pengerjaan evaluasi ini belum tersedia" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-t-2xl bg-slate-100 text-slate-400 text-xs sm:text-sm font-bold border-t border-x border-white cursor-not-allowed">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                    <span>{{ $tab['label'] }}</span>
+                                </span>
+                            @elseif($needUnlock)
+                                {{-- ID ini dipakai oleh JavaScript flashcard/coding yang sudah ada --}}
+                                <a id="nav-tab-evaluasi" href="{{ $tab['url'] }}"
+                                    data-locked="true"
+                                    onclick="if(this.dataset.locked === 'true') { event.preventDefault(); }"
+                                    title="Selesaikan materi terlebih dahulu"
+                                    class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-t-2xl bg-white/60 text-slate-400 text-xs sm:text-sm font-bold border-t border-x border-white/80 opacity-55 pointer-events-none cursor-not-allowed select-none transition-all duration-300">
+                                    <span id="nav-tab-evaluasi-icon" class="inline-flex items-center">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                    </span>
+                                    <span>{{ $tab['label'] }}</span>
+                                </a>
+                            @else
+                                <a href="{{ $tab['url'] }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-t-2xl bg-white/90 hover:bg-white text-slate-700 hover:text-blue-600 text-xs sm:text-sm font-bold border-t border-x border-white transition-all">
+                                    <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>
+                                    <span>{{ $tab['label'] }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    @else
                     <!-- TAB 1: FLASHCARD -->
                     @if ($currentStep === 'flashcard')
                         <div
@@ -576,6 +490,7 @@
                             <span>Evaluasi</span>
                         </a>
                     @endif
+                    @endif
 
                 </div>
                 <div class="hidden sm:flex items-center gap-2.5 pb-1.5">
@@ -598,13 +513,53 @@
         window.MATERI_CTX = {
             jenjang: @json($jenjangParam),
             levelId: @json($levelParam),
+            kelas: @json($kelasParam),
             hasFlowchart: @json($hasFlowchart),
             query: @json($materiQuery),
             currentStep: @json($currentStep),
             flashcardUrl: @json(url('/materi/flashcard') . '?' . $materiQuery),
             flowchartUrl: @json(url('/materi/flowchart') . '?' . $materiQuery),
-            evaluasiUrl: @json(url('/materi/evaluasi') . '?' . $materiQuery),
-            levelViewUrl: @json(url('/level-view') . '?jenjang=' . $jenjangParam)
+            evaluasiUrl: @json($kelasEvaluationUrl),
+            levelViewUrl: @json($kelasBackUrl),
+            teacherLevelMode: @json($isKelasGuru),
+            publicLearning: @json($isPublicLearning),
+            teacherHasMaterial: @json($kelasLevelMaterial !== null),
+            teacherHasEvaluation: @json($kelasLevelEvaluation !== null),
+            teacherEvaluationReady: @json($kelasEvaluationReady),
+            teacherHasNextLevel: @json($kelasHasNextLevel),
+            teacherNextLevelPlayable: @json($kelasNextLevelPlayable),
+            teacherNextLevelUrl: @json($kelasNextLevelUrl),
+            isDemoPreview: @json($isDemoPreview ?? false),
+            canSaveProgress: @json($canSaveProgress ?? false),
+            progressStoreUrl: @json(route('materi.progress.store')),
+            csrfToken: @json(csrf_token()),
+            flowchartChallenge: @json($flowchartChallenge ?? null),
+            codingMaterial: @json($codingMaterial ?? null),
+            hasCoding: @json($hasCoding),
+            codingUrl: @json(url('/materi/coding') . '?' . $materiQuery)
+        };
+
+        // Progres kelas guru hanya disimpan untuk akun murid, bukan pratinjau.
+        window.CLASS_LEARNING = {
+            materialUrl: {{ \Illuminate\Support\Js::from(auth()->user()?->role === 'murid' && $kelasMaterial ? route('materi.kelas.complete', $kelasMaterial) : null) }},
+            evaluationUrl: {{ \Illuminate\Support\Js::from(auth()->user()?->role === 'murid' && $kelasEvaluation ? route('evaluasi.kelas.submit', $kelasEvaluation) : null) }},
+            async post(url, data = {}) {
+                const response = await fetch(url, {method:'POST', credentials:'same-origin', headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':window.MATERI_CTX.csrfToken}, body:JSON.stringify(data)});
+                const result = await response.json().catch(()=>({}));
+                if(!response.ok) throw new Error(result.message || 'Penyimpanan gagal. Coba lagi.');
+                return result;
+            },
+            bindCompletion(id, allowed = ()=>true) {
+                const link=document.getElementById(id);
+                if(!this.materialUrl || !link) return;
+                let busy=false;
+                link.addEventListener('click',async e=>{
+                    e.preventDefault(); if(busy || !allowed())return;
+                    busy=true; link.setAttribute('aria-busy','true');
+                    try {const result=await this.post(this.materialUrl); location.assign(result.next_url);}
+                    catch(error){alert(error.message);busy=false;link.removeAttribute('aria-busy');}
+                });
+            }
         };
 
         window.MATERI_DECK = @json($activeDeckData);

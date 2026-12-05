@@ -84,7 +84,7 @@ class ClassroomController extends Controller
 
         $request->user()
             ->joinedClasses()
-            ->attach($class->id);
+            ->syncWithoutDetaching([$class->id]);
 
         return back()->with(
             'success',
