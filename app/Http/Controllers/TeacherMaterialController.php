@@ -76,7 +76,7 @@ class TeacherMaterialController extends Controller
             ->latest()
             ->get();
 
-        return view('guru.materi-list', compact('materials'));
+        return view('guru.studio-konten.materi.index', compact('materials'));
     }
 
     /*
@@ -173,9 +173,9 @@ class TeacherMaterialController extends Controller
     private function editorView(string $type): string
     {
         return match ($type) {
-            'coding' => 'guru.coding-editor',
-            'artikel', 'foto' => 'guru.penjelasan-gambar',
-            default => 'guru.materi-editor',
+            'coding' => 'guru.studio-konten.materi.coding-editor',
+            'artikel', 'foto' => 'guru.studio-konten.materi.penjelasan-gambar',
+            default => 'guru.studio-konten.materi.editor',
         };
     }
 

@@ -26,7 +26,7 @@ class PublicLearningController extends Controller
     // Pemilik konten dapat mengelola evaluasi publik mandiri yang tidak terhubung materi.
     public function manage(Request $request) {
         $evaluations=LearningEvaluation::where('teacher_id',$request->user()->id)->where('visibility','public')->latest()->get();
-        return view('guru.evaluasi-publik-list',compact('evaluations'));
+        return view('guru.studio-konten.evaluasi.publik-list',compact('evaluations'));
     }
     public function history(Request $request) {
         $uid=$request->user()->id;

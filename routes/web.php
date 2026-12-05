@@ -124,7 +124,7 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/studio-konten', fn () => view('guru.studio-konten', ['classes' => auth()->user()->teachingClasses()->orderBy('name')->get()]))->name('studio');
+        Route::get('/studio-konten', fn () => view('guru.studio-konten.index', ['classes' => auth()->user()->teachingClasses()->orderBy('name')->get()]))->name('studio');
 
         Route::get('/peta-level', [TeacherLevelController::class, 'index'])->name('peta-level');
 

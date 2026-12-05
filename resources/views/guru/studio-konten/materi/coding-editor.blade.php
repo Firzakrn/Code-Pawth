@@ -2445,4 +2445,4 @@ document.addEventListener('DOMContentLoaded', () => {
     #tc-evaluation-template-panel[hidden] { display: none !important; }
 </style>
 @endpush
-@include('guru.public-target-script')
+@include('guru.studio-konten.shared.public-target-script')

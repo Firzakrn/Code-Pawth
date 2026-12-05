@@ -420,4 +420,4 @@
 @endpush
 @endif
 
-@include('guru.public-target-script')
+@include('guru.studio-konten.shared.public-target-script')

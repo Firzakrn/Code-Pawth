@@ -69,13 +69,13 @@ class TeacherEvaluationController extends Controller
     {
         return match ($template) {
             'matching' =>
-                'guru.evaluasi.evaluasi-pencocokan',
+                'guru.studio-konten.evaluasi.pencocokan',
 
             'code_choice' =>
-                'guru.evaluasi.evaluasi-quiz-pemrograman',
+                'guru.studio-konten.evaluasi.quiz-pemrograman',
 
             'flowchart' =>
-                'guru.evaluasi.evaluasi-flowchart',
+                'guru.studio-konten.evaluasi.flowchart',
 
             default =>
                 abort(404, 'Editor evaluasi ini belum dibuat.'),
