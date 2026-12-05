@@ -14,13 +14,42 @@ class MateriControllerTest extends TestCase
 
     public function test_guest_can_open_demo_material_pages_without_material_data(): void
     {
-        foreach (['flashcard', 'flowchart', 'coding', 'evaluasi'] as $type) {
-            $this->get(route('materi.' . $type))
-                ->assertOk()
-                ->assertSee('Materi demo belum tersedia')
-                ->assertSee('Masuk untuk menyimpan progres')
-                ->assertDontSee('saveLevelCompletion');
-        }
+        $this->assertGuest();
+
+        $this->get(route('materi.flashcard'))
+            ->assertOk()
+            ->assertSee('Mode Tamu Aktif')
+            ->assertSee('Kenalan dengan Python');
+
+        $this->get(route('materi.flowchart', ['jenjang' => 'SMP', 'level' => 1]))
+            ->assertOk()
+            ->assertSee('Mode Tamu Aktif')
+            ->assertSee('smpFlowchartCatalog');
+
+        $this->get(route('materi.coding', ['jenjang' => 'SMA', 'level' => 1]))
+            ->assertOk()
+            ->assertSee('Mode Tamu Aktif')
+            ->assertSee('codingCatalog');
+
+        $this->get(route('materi.evaluasi'))
+            ->assertOk()
+            ->assertSee('Mode Tamu Aktif')
+            ->assertSee('Masuk untuk menyimpan progres')
+            ->assertSee('saveLevelCompletion')
+            ->assertSee('codepawth_guest_progress');
+    }
+
+    public function test_guest_knowledge_card_includes_free_decks_without_seeded_demo_class(): void
+    {
+        $this->assertGuest();
+
+        $this->get(route('knowledge-card'))
+            ->assertOk()
+            ->assertSee('Mode Tamu Aktif')
+            ->assertSee('codepawth_guest_progress')
+            ->assertViewHas('knowledgeCardDecks', function (array $decks): bool {
+                return isset($decks['DEMOPWT-SD-1'], $decks['DEMOPWT-SMP-1'], $decks['DEMOPWT-SMA-1']);
+            });
     }
 
     public function test_guest_can_access_published_demo_material_from_the_database(): void

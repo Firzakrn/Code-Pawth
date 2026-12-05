@@ -429,6 +429,34 @@ class MateriController extends Controller
             }
         }
 
+        // Fallback katalog belajar mandiri bawaan agar Knowledge Card tetap tersedia untuk tamu/murid tanpa seeder DEMOPWT.
+        foreach (config('codepawth_free_decks', []) as $key => $freeDeck) {
+            if (!preg_match('/^(SD|SMP|SMA)-(\d+)$/', (string) $key, $matches)) {
+                continue;
+            }
+
+            $jenjang = $matches[1];
+            $levelId = (int) $matches[2];
+            $deckKey = self::DEMO_CLASS_CODE . "-{$jenjang}-{$levelId}";
+
+            if (isset($knowledgeCardDecks[$deckKey]) || empty($freeDeck['items'])) {
+                continue;
+            }
+
+            $isAdvanced = in_array($jenjang, ['SMP', 'SMA'], true);
+            $knowledgeCardDecks[$deckKey] = [
+                'levelTitle' => $freeDeck['levelTitle'] ?? ('Materi Level ' . $levelId),
+                'items' => $freeDeck['items'],
+                'sourceType' => 'codepawth',
+                'classCode' => self::DEMO_CLASS_CODE,
+                'className' => 'Kelas CodePawth',
+                'jenjang' => $jenjang,
+                'level' => $levelId,
+                'hasFlowchart' => $isAdvanced,
+                'hasCoding' => $isAdvanced,
+            ];
+        }
+
         // 2. Materi dari Kelas yang Di-join Murid
         if ($canSaveProgress) {
             $joinedClasses = $user->joinedClasses()

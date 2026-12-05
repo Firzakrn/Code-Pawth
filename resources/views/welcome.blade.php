@@ -51,6 +51,39 @@
         .animate-mascot {
             animation: floatSlow 4.2s ease-in-out infinite;
         }
+
+        .hero-headline-transition {
+            transition: font-size 0.55s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mascot-size-transition {
+            transition: max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Animasi Reveal Bagian Pilih Jenjangmu */
+        #jenjang-section {
+            transition: max-height 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #jenjang-section.jenjang-collapsed {
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(28px) scale(0.98);
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #jenjang-section.jenjang-expanded {
+            max-height: 360px;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
     </style>
 </head>
 
@@ -186,7 +219,7 @@
     </header>
 
     <!-- =====================================================================
-         MAIN HERO SECTION (PROPORSIONAL UNTUK 100% ZOOM TANPA SCROLL)
+         MAIN HERO SECTION
     ====================================================================== -->
     <main
         class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-3 lg:py-0 flex-1 min-h-0 flex flex-col justify-center">
@@ -194,20 +227,20 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
 
             <!-- Kolom Kiri: Copywriting & CTA -->
-            <div class="lg:col-span-6 text-left space-y-4 sm:space-y-5">
+            <div class="lg:col-span-6 text-left space-y-5 sm:space-y-6">
 
                 <!-- Pill Badge -->
                 <div
-                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100/80 border border-blue-200/60 text-blue-600 text-xs sm:text-sm font-semibold">
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100/80 border border-blue-200/60 text-blue-600 text-xs sm:text-sm font-semibold">
                     <svg class="w-4 h-4 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
                     </svg>
                     <span>Platform Belajar Pemrograman Adaptif</span>
                 </div>
 
-                <!-- Headline Utama dengan 3 Garis Aksen Biru -->
-                <h1
-                    class="text-3xl sm:text-5xl xl:text-[52px] font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+                <!-- Headline Utama (Awalnya lebih besar, mengecil mulus saat jenjang dibuka) -->
+                <h1 id="hero-headline"
+                    class="hero-headline-transition text-4xl sm:text-5xl xl:text-[58px] font-extrabold text-slate-900 leading-[1.13] tracking-tight">
                     Rintis Jejak <span class="text-blue-600">Coding</span><br>
                     dengan Langkah
                     <span class="relative inline-block">
@@ -223,13 +256,13 @@
                 </h1>
 
                 <!-- Subheadline -->
-                <p class="text-slate-600 text-sm sm:text-base xl:text-[17px] leading-relaxed max-w-xl font-normal">
+                <p id="hero-subheadline"
+                    class="text-slate-600 text-base sm:text-[17px] xl:text-[18px] leading-relaxed max-w-xl font-normal transition-all duration-500">
                     Kuasai logika pemrograman secara bertahap lewat kartu pengetahuan interaktif, penyusunan <span
                         class="font-medium text-slate-700">flowchart</span>, hingga tantangan ngoding—bisa dipelajari
                     secara mandiri atau bersama guru.
                 </p>
 
-                <!-- Action Buttons -->
                 <div class="pt-1 flex flex-wrap items-center gap-4 sm:gap-6">
                     <button type="button" onclick="openOnboardingModal()"
                         class="inline-flex items-center gap-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base px-7 py-3 sm:py-3.5 rounded-full shadow-soft-blue hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
@@ -240,15 +273,16 @@
                         </svg>
                     </button>
 
-                    <a href="#jenjang-section"
-                        class="inline-flex items-center gap-2 text-slate-700 hover:text-blue-600 font-semibold text-sm sm:text-base transition-colors group">
+                    <button type="button" id="btn-toggle-jenjang" onclick="revealJenjangSection()"
+                        class="inline-flex items-center gap-2 text-slate-700 hover:text-blue-600 font-semibold text-sm sm:text-base transition-colors group cursor-pointer">
                         <span>Lihat Jenjang Belajar</span>
-                        <svg class="w-4 h-4 text-blue-600 group-hover:translate-y-0.5 transition-transform"
+                        <svg id="btn-jenjang-icon"
+                            class="w-4 h-4 text-blue-600 group-hover:translate-y-0.5 transition-transform duration-300"
                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                             stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
-                    </a>
+                    </button>
                 </div>
 
                 <!-- Indikator Guest Progress -->
@@ -262,21 +296,23 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Maskot Dashboard PNG Murni (Tinggi Terkontrol Agar Muat 1 Layar) -->
+            <!-- Kolom Kanan: Maskot Dashboard PNG (Awalnya lebih besar, menyesuaikan mulus) -->
             <div class="lg:col-span-6 flex items-center justify-center lg:justify-end relative">
-                <div class="absolute w-64 h-64 sm:w-80 sm:h-80 bg-blue-200/35 rounded-full blur-3xl -z-10"></div>
+                <div id="mascot-glow"
+                    class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-blue-200/35 rounded-full blur-3xl -z-10 transition-all duration-500">
+                </div>
 
-                <img src="{{ asset('images/mascot_dashboard.png') }}" alt="Maskot Code Pawth"
-                    class="w-full max-w-[360px] sm:max-w-[430px] xl:max-w-[480px] max-h-[300px] sm:max-h-[350px] xl:max-h-[400px] object-contain animate-mascot drop-shadow-[0_16px_26px_rgba(37,99,235,0.12)]">
+                <img id="hero-mascot" src="{{ asset('images/mascot_dashboard.png') }}" alt="Maskot Code Pawth"
+                    class="mascot-size-transition w-full max-w-[420px] sm:max-w-[500px] xl:max-w-[550px] max-h-[360px] sm:max-h-[420px] xl:max-h-[470px] object-contain animate-mascot drop-shadow-[0_16px_26px_rgba(37,99,235,0.12)]">
             </div>
         </div>
     </main>
 
     <!-- =====================================================================
-         BOTTOM FLOATING CARD: PILIH JENJANGMU (MENEMPEL RAPI DI BAWAH LAYAR)
+         BOTTOM FLOATING CARD: PILIH JENJANGMU (TERSEMBUNYI SAAT AWAL)
     ====================================================================== -->
     <section id="jenjang-section"
-        class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-5 lg:pb-6 shrink-0">
+        class="jenjang-collapsed relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-5 lg:pb-6 shrink-0">
         <div
             class="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[22px] border border-slate-100 shadow-card-float px-5 py-4 sm:px-7 sm:py-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-6">
 
@@ -303,9 +339,8 @@
 
             <!-- Kanan: 3 Tombol Jenjang (SD, SMP, SMA) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 flex-1">
-
                 <!-- Jenjang SD -->
-                <a href="{{ url('level-view') }}"
+                <a href="{{ url('level-view?jenjang=SD') }}"
                     class="group flex items-center justify-between px-4 sm:px-5 py-3 rounded-xl bg-slate-50/80 hover:bg-blue-50/90 border border-slate-200/80 hover:border-blue-300 transition-all duration-200">
                     <div class="flex items-center gap-3">
                         <div
@@ -330,7 +365,7 @@
                 </a>
 
                 <!-- Jenjang SMP -->
-                <a href="{{ url('level-view') }}"
+                <a href="{{ url('level-view?jenjang=SMP') }}"
                     class="group flex items-center justify-between px-4 sm:px-5 py-3 rounded-xl bg-slate-50/80 hover:bg-blue-50/90 border border-slate-200/80 hover:border-blue-300 transition-all duration-200">
                     <div class="flex items-center gap-3">
                         <div
@@ -356,7 +391,7 @@
                 </a>
 
                 <!-- Jenjang SMA -->
-                <a href="{{ url('level-view') }}"
+                <a href="{{ url('level-view?jenjang=SMA') }}"
                     class="group flex items-center justify-between px-4 sm:px-5 py-3 rounded-xl bg-slate-50/80 hover:bg-blue-50/90 border border-slate-200/80 hover:border-blue-300 transition-all duration-200">
                     <div class="flex items-center gap-3">
                         <div
@@ -379,7 +414,6 @@
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                 </a>
-
             </div>
         </div>
     </section>
@@ -391,29 +425,59 @@
         const modal = document.getElementById('onboarding-modal');
 
         function openOnboardingModal() {
+            if (!modal) {
+                window.location.href = "{{ url('level-view') }}";
+                return;
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function closeOnboardingModal() {
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
-                closeOnboardingModal();
-            }
-        });
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeOnboardingModal();
+                }
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             try {
+                const banner = document.getElementById('guest-progress-banner');
+                const stageLabel = document.getElementById('guest-current-stage');
+                const guestStore = JSON.parse(localStorage.getItem('codepawth_guest_progress') || 'null');
+
+                if (guestStore && typeof guestStore === 'object' && !Array.isArray(guestStore)) {
+                    let latestLabel = null;
+                    for (const jKey of ['SMA', 'SMP', 'SD']) {
+                        const levelsObj = guestStore[jKey];
+                        if (!levelsObj || typeof levelsObj !== 'object') continue;
+                        const completedNums = Object.entries(levelsObj)
+                            .filter(([, info]) => info?.completed || Number(info?.score ?? 0) >= 80)
+                            .map(([lvlId]) => Number(lvlId))
+                            .filter(n => Number.isFinite(n) && n > 0);
+                        if (completedNums.length > 0) {
+                            latestLabel = `Jenjang ${jKey} — ${completedNums.length} Level Selesai`;
+                            break;
+                        }
+                    }
+                    if (latestLabel && banner && stageLabel) {
+                        stageLabel.textContent = latestLabel;
+                        banner.classList.remove('hidden');
+                        return;
+                    }
+                }
+
                 const savedLevels = JSON.parse(localStorage.getItem('codepawth_sd_levels'));
                 if (Array.isArray(savedLevels)) {
                     const activeLvl = savedLevels.find(l => l.status === 'active') || savedLevels[0];
-                    if (activeLvl) {
-                        const banner = document.getElementById('guest-progress-banner');
-                        const stageLabel = document.getElementById('guest-current-stage');
+                    if (activeLvl && banner && stageLabel) {
                         stageLabel.textContent = `Jenjang SD — Level ${activeLvl.id}`;
                         banner.classList.remove('hidden');
                     }
@@ -422,6 +486,73 @@
                 console.warn('Gagal membaca progres lokal:', err);
             }
         });
+        let isJenjangOpen = false;
+
+        function revealJenjangSection() {
+            const section = document.getElementById('jenjang-section');
+            const headline = document.getElementById('hero-headline');
+            const subheadline = document.getElementById('hero-subheadline');
+            const mascot = document.getElementById('hero-mascot');
+            const mascotGlow = document.getElementById('mascot-glow');
+            const icon = document.getElementById('btn-jenjang-icon');
+
+            if (!section) return;
+
+            isJenjangOpen = !isJenjangOpen;
+
+            if (isJenjangOpen) {
+                // 1. Munculkan kartu Pilih Jenjangmu dengan transisi slide & fade
+                section.classList.remove('jenjang-collapsed');
+                section.classList.add('jenjang-expanded');
+
+                // 2. Sesuaikan ukuran Hero & Maskot kembali ke proporsi awal agar pas 1 layar
+                headline.classList.remove('text-4xl', 'xl:text-[58px]');
+                headline.classList.add('text-3xl', 'xl:text-[52px]');
+
+                subheadline.classList.remove('text-base', 'sm:text-[17px]', 'xl:text-[18px]');
+                subheadline.classList.add('text-sm', 'sm:text-base', 'xl:text-[17px]');
+
+                mascot.classList.remove('max-w-[420px]', 'sm:max-w-[500px]', 'xl:max-w-[550px]', 'max-h-[360px]',
+                    'sm:max-h-[420px]', 'xl:max-h-[470px]');
+                mascot.classList.add('max-w-[360px]', 'sm:max-w-[430px]', 'xl:max-w-[480px]', 'max-h-[300px]',
+                    'sm:max-h-[350px]', 'xl:max-h-[400px]');
+
+                mascotGlow.classList.remove('w-72', 'h-72', 'sm:w-96', 'sm:h-96');
+                mascotGlow.classList.add('w-64', 'h-64', 'sm:w-80', 'sm:h-80');
+
+                if (icon) icon.style.transform = 'rotate(90deg)';
+
+                // Auto scroll lembut pada layar mobile/kecil
+                setTimeout(() => {
+                    if (window.innerWidth < 1024) {
+                        section.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'nearest'
+                        });
+                    }
+                }, 180);
+            } else {
+                // Sembunyikan kembali dan besarkan Hero & Maskot
+                section.classList.remove('jenjang-expanded');
+                section.classList.add('jenjang-collapsed');
+
+                headline.classList.remove('text-3xl', 'xl:text-[52px]');
+                headline.classList.add('text-4xl', 'xl:text-[58px]');
+
+                subheadline.classList.remove('text-sm', 'sm:text-base', 'xl:text-[17px]');
+                subheadline.classList.add('text-base', 'sm:text-[17px]', 'xl:text-[18px]');
+
+                mascot.classList.remove('max-w-[360px]', 'sm:max-w-[430px]', 'xl:max-w-[480px]', 'max-h-[300px]',
+                    'sm:max-h-[350px]', 'xl:max-h-[400px]');
+                mascot.classList.add('max-w-[420px]', 'sm:max-w-[500px]', 'xl:max-w-[550px]', 'max-h-[360px]',
+                    'sm:max-h-[420px]', 'xl:max-h-[470px]');
+
+                mascotGlow.classList.remove('w-64', 'h-64', 'sm:w-80', 'sm:h-80');
+                mascotGlow.classList.add('w-72', 'h-72', 'sm:w-96', 'sm:h-96');
+
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        }
     </script>
 </body>
 
