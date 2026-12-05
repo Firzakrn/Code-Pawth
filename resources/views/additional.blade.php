@@ -194,6 +194,52 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="rounded-2xl bg-blue-50/80 border border-blue-100 p-4 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M4 6h16M4 12h16M4 18h10" />
+                                </svg>
+                            </span>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
+                                Informasi Fitur Proyek Saat Ini
+                            </h3>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            CodePawth kini mendukung belajar mandiri dengan materi publik maupun belajar bersama guru
+                            melalui kelas. Guru mengelola materi dan evaluasi melalui Studio Konten.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="rounded-xl bg-white border border-blue-100 p-3">
+                                <div class="text-xs font-extrabold text-slate-800">Jenis Materi</div>
+                                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                                    Flashcard, Penjelasan dengan Gambar, Artikel/Tulisan + Gambar, dan Praktik Coding
+                                    Python.
+                                </p>
+                            </div>
+                            <div class="rounded-xl bg-white border border-blue-100 p-3">
+                                <div class="text-xs font-extrabold text-slate-800">Jenis Evaluasi</div>
+                                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                                    Mencocokkan Pasangan, Quiz Pemrograman, dan Flowchart + Preview Kode. Coding Blocks
+                                    belum tersedia.
+                                </p>
+                            </div>
+                            <div class="rounded-xl bg-white border border-blue-100 p-3 sm:col-span-2">
+                                <div class="text-xs font-extrabold text-slate-800">Penyimpanan Progres</div>
+                                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                                    Progres tamu tersimpan di browser/perangkat yang digunakan. Progres siswa yang
+                                    masuk disimpan pada akun, dan hasil evaluasi kelas dapat ditinjau guru melalui
+                                    Rekap Nilai.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ===========================================================
@@ -201,72 +247,189 @@
                 ============================================================ -->
                 <div class="w-1/2 px-5 sm:px-7 py-4 max-h-[68vh] overflow-y-auto space-y-3">
 
-                    <div class="rounded-2xl bg-[#EBF3FF]/85 border border-blue-100 p-3.5 flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3"
-                                viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9" />
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9.5 9.5a2.5 2.5 0 014.8 1c0 1.5-2.3 2-2.3 3.5m0 3h.01" />
-                            </svg>
-                        </div>
+                    <div class="rounded-2xl bg-[#EBF3FF]/85 border border-blue-100 p-3.5">
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Ikuti langkah-langkah berikut untuk menyelesaikan setiap level belajar di <strong
-                                class="text-slate-900">CodePawth</strong>:
+                            Pilih peranmu untuk melihat panduan dari awal sampai selesai. Panduan setiap peran bisa
+                            dibuka dengan mengeklik judulnya.
                         </p>
                     </div>
 
-                    <!-- Langkah 1 -->
-                    <div
-                        class="rounded-2xl bg-white border border-slate-200/80 p-3.5 flex items-start gap-3 shadow-2xs">
-                        <span
-                            class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                            1
-                        </span>
-                        <div>
-                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Pilih Jenjang & Level di Peta
-                                Belajar</h4>
-                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                                Pilih jenjang <strong>SD</strong> (pengenalan dasar Python) atau <strong>SMP</strong>
-                                (logika algoritma & simbol flowchart), lalu klik node level yang aktif pada peta.
-                            </p>
+                    <details class="rounded-2xl bg-white border border-blue-200 shadow-2xs overflow-hidden">
+                        <summary
+                            class="cursor-pointer px-4 py-3.5 bg-blue-50/80 text-sm font-extrabold text-blue-900 marker:text-blue-600">
+                            Pengunjung / Tamu
+                            <span class="block text-[11px] font-semibold text-slate-500 mt-0.5">
+                                Mulai belajar tanpa membuat akun
+                            </span>
+                        </summary>
+                        <div class="px-4 py-4 space-y-3 text-xs text-slate-600 leading-relaxed">
+                            <ol class="list-decimal pl-5 space-y-2.5">
+                                <li>
+                                    Dari halaman Beranda, pilih <strong>Mulai Belajar</strong> atau
+                                    <strong>Lihat Jenjang Belajar</strong>. Pilih jenjang dan level yang tersedia pada
+                                    Peta Level.
+                                </li>
+                                <li>
+                                    Ikuti materi yang tersedia: baca kartu flashcard, pelajari penjelasan, lalu kerjakan
+                                    latihan atau evaluasi yang ditampilkan. Gunakan tombol lanjut/kembali di halaman
+                                    belajar untuk berpindah tahap.
+                                </li>
+                                <li>
+                                    Progres tamu disimpan di browser/perangkat yang sedang digunakan. Progres ini tidak
+                                    otomatis tersinkron ke perangkat atau akun lain.
+                                </li>
+                                <li>
+                                    Ingin bergabung ke kelas atau menyimpan progres dengan akun? Pilih
+                                    <strong>Daftar</strong>, lalu pilih peran <strong>Murid</strong>. Pilih
+                                    <strong>Guru</strong> jika ingin membuat kelas dan konten.
+                                </li>
+                            </ol>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="{{ route('level-view') }}"
+                                    class="rounded-full bg-blue-600 px-4 py-2 text-[11px] font-extrabold text-white hover:bg-blue-700">
+                                    Buka Peta Level
+                                </a>
+                                <a href="{{ route('register.role') }}"
+                                    class="rounded-full border border-blue-200 bg-white px-4 py-2 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50">
+                                    Buat Akun
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    </details>
 
-                    <!-- Langkah 2 -->
-                    <div
-                        class="rounded-2xl bg-white border border-slate-200/80 p-3.5 flex items-start gap-3 shadow-2xs">
-                        <span
-                            class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                            2
-                        </span>
-                        <div>
-                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Pelajari Konsep Melalui
-                                Flashcard</h4>
-                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                                Klik kartu untuk membalik sisi depan dan belakang. Pastikan seluruh kartu dalam satu
-                                level terbaca agar tahap berikutnya terbuka otomatis.
-                            </p>
+                    <details class="rounded-2xl bg-white border border-indigo-200 shadow-2xs overflow-hidden">
+                        <summary
+                            class="cursor-pointer px-4 py-3.5 bg-indigo-50/80 text-sm font-extrabold text-indigo-900 marker:text-indigo-600">
+                            Murid / Siswa
+                            <span class="block text-[11px] font-semibold text-slate-500 mt-0.5">
+                                Belajar mandiri atau mengikuti kelas guru
+                            </span>
+                        </summary>
+                        <div class="px-4 py-4 space-y-3 text-xs text-slate-600 leading-relaxed">
+                            <ol class="list-decimal pl-5 space-y-2.5">
+                                <li>
+                                    Masuk atau daftar dengan peran <strong>Murid</strong>. Setelah berhasil, kamu akan
+                                    masuk ke Dashboard Siswa.
+                                </li>
+                                <li>
+                                    <strong>Untuk belajar bersama guru:</strong> minta kode kelas kepada guru, masukkan
+                                    pada kolom <strong>Kode Kelas</strong> di dashboard, lalu tekan
+                                    <strong>Gabung Kelas</strong>. Kelas yang berhasil diikuti akan muncul pada daftar
+                                    kelasmu.
+                                </li>
+                                <li>
+                                    Buka kelas dan pilih <strong>Masuk Belajar</strong> untuk melihat Peta Level kelas.
+                                    Level hanya menampilkan materi dan evaluasi yang sudah diterbitkan guru. Jika belum
+                                    ada konten, tanyakan kepada guru kelasmu.
+                                </li>
+                                <li>
+                                    <strong>Untuk belajar mandiri:</strong> buka menu Belajar Mandiri, cari atau filter
+                                    materi publik, lalu pilih <strong>Mulai Belajar</strong>. Cara ini tidak memerlukan
+                                    kode kelas.
+                                </li>
+                                <li>
+                                    Selesaikan materi dan evaluasi yang tersedia. Ikuti instruksi di layar; jenis
+                                    aktivitas dapat berupa flashcard, artikel/foto, coding, mencocokkan, quiz, atau
+                                    flowchart.
+                                </li>
+                                <li>
+                                    Lihat Knowledge Card untuk progres belajar dan buka riwayat Belajar Mandiri untuk
+                                    melihat aktivitas publik yang sudah diselesaikan. Hasil materi publik masuk ke
+                                    riwayat pribadimu, bukan Rekap Nilai kelas guru.
+                                </li>
+                            </ol>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="{{ route('murid.dashboard') }}"
+                                    class="rounded-full bg-indigo-600 px-4 py-2 text-[11px] font-extrabold text-white hover:bg-indigo-700">
+                                    Dashboard Siswa
+                                </a>
+                                <a href="{{ route('murid.mandiri') }}"
+                                    class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-50">
+                                    Belajar Mandiri
+                                </a>
+                                <a href="{{ route('knowledge-card') }}"
+                                    class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-50">
+                                    Knowledge Card
+                                </a>
+                                <a href="{{ route('murid.mandiri.history') }}"
+                                    class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-50">
+                                    Riwayat Belajar
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    </details>
 
-                    <!-- Langkah 3 -->
-                    <div
-                        class="rounded-2xl bg-white border border-slate-200/80 p-3.5 flex items-start gap-3 shadow-2xs">
-                        <span
-                            class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                            3
-                        </span>
-                        <div>
-                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Susun Flowchart (Khusus
-                                Jenjang SMP) & Evaluasi</h4>
-                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                                Seret atau klik blok ke diagram alir, lalu selesaikan tahap <strong>Evaluasi</strong>
-                                dengan mencocokkan pasangan Domain dan Kodomain. Raih skor minimal <strong>80</strong>
-                                untuk membuka level selanjutnya.
-                            </p>
+                    <details class="rounded-2xl bg-white border border-emerald-200 shadow-2xs overflow-hidden">
+                        <summary
+                            class="cursor-pointer px-4 py-3.5 bg-emerald-50/80 text-sm font-extrabold text-emerald-900 marker:text-emerald-600">
+                            Guru / Pengajar
+                            <span class="block text-[11px] font-semibold text-slate-500 mt-0.5">
+                                Buat kelas, terbitkan materi, dan pantau hasil belajar
+                            </span>
+                        </summary>
+                        <div class="px-4 py-4 space-y-3 text-xs text-slate-600 leading-relaxed">
+                            <ol class="list-decimal pl-5 space-y-2.5">
+                                <li>
+                                    Masuk atau daftar dengan peran <strong>Guru</strong>. Dari Dashboard Guru, isi nama
+                                    dan jenjang untuk membuat kelas baru.
+                                </li>
+                                <li>
+                                    Setelah kelas dibuat, salin <strong>kode kelas</strong> yang tampil dan bagikan
+                                    kepada murid agar mereka bisa bergabung dari Dashboard Siswa.
+                                </li>
+                                <li>
+                                    Buka <strong>Studio Konten</strong>. Pilih kelas tujuan jika sudah siap, lalu pilih
+                                    template materi: Flashcard, Penjelasan dengan Gambar, atau Praktik Coding Python.
+                                    Lengkapi isi dan level materi.
+                                </li>
+                                <li>
+                                    Pilih <strong>Simpan sebagai Draft</strong> untuk menyimpan tanpa menampilkan ke
+                                    murid, atau <strong>Terbitkan</strong> agar konten tersedia. Untuk konten belajar
+                                    mandiri publik, pilih target <strong>Publik</strong> pada formulir yang
+                                    menyediakannya.
+                                </li>
+                                <li>
+                                    Tambahkan evaluasi bila diperlukan. Template yang aktif saat ini adalah
+                                    Mencocokkan Pasangan, Quiz Pemrograman, dan Flowchart + Preview Kode. Template
+                                    Coding Blocks belum aktif.
+                                </li>
+                                <li>
+                                    Buka Peta Level untuk memeriksa konten pada kelas dan level yang tepat. Gunakan
+                                    <strong>Materi Saya</strong> untuk mengelola materi dan
+                                    <strong>Rekap Nilai</strong> untuk meninjau hasil evaluasi kelas.
+                                </li>
+                            </ol>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="{{ route('guru.dashboard') }}"
+                                    class="rounded-full bg-emerald-600 px-4 py-2 text-[11px] font-extrabold text-white hover:bg-emerald-700">
+                                    Dashboard Guru
+                                </a>
+                                <a href="{{ route('guru.studio') }}"
+                                    class="rounded-full border border-emerald-200 bg-white px-4 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-50">
+                                    Studio Konten
+                                </a>
+                                <a href="{{ route('guru.peta-level') }}"
+                                    class="rounded-full border border-emerald-200 bg-white px-4 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-50">
+                                    Peta Level
+                                </a>
+                                <a href="{{ route('guru.materi.index') }}"
+                                    class="rounded-full border border-emerald-200 bg-white px-4 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-50">
+                                    Materi Saya
+                                </a>
+                                <a href="{{ route('guru.rekap-nilai') }}"
+                                    class="rounded-full border border-emerald-200 bg-white px-4 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-50">
+                                    Rekap Nilai
+                                </a>
+                            </div>
                         </div>
+                    </details>
+
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                        <h3 class="text-xs font-extrabold text-slate-800">Butuh bantuan lebih lanjut?</h3>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-600">
+                            Jika tombol atau konten belum muncul, muat ulang halaman. Untuk kelas yang belum memiliki
+                            materi, hubungi guru kelas. Pastikan kamu masuk dengan akun dan peran yang benar.
+                        </p>
                     </div>
                 </div>
 
@@ -393,7 +556,7 @@
         } else {
             track.style.transform = 'translateX(-50%)';
             title.innerHTML = 'Panduan & <span class="text-blue-600">Bantuan</span>';
-            subtitle.textContent = 'Cara Bermain & Menyelesaikan Level Belajar';
+            subtitle.textContent = 'Panduan lengkap untuk tamu, murid, dan guru';
             badge.textContent = '2 / 2';
 
             tabBantuan.className =
