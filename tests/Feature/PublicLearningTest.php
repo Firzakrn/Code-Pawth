@@ -21,7 +21,7 @@ class PublicLearningTest extends TestCase
         $draft=LearningMaterial::create($base+['title'=>'Materi Rahasia Draft','visibility'=>'public','status'=>'draft','type'=>'flashcard','content'=>['cards'=>[]]]);
         $private=LearningMaterial::create($base+['title'=>'Materi Privat','status'=>'published','type'=>'flashcard','content'=>['cards'=>[]]]);
         $quiz=LearningEvaluation::create($base+['title'=>'Quiz Python','visibility'=>'public','status'=>'published','public_material_id'=>$material->id,'template'=>'code_choice','passing_score'=>75,'content'=>['questions'=>[['type'=>'single_choice','prompt'=>'2+2?','options'=>['3','4','5','6'],'correct_answers'=>['1'],'points'=>10]]]]);
-        $this->actingAs($student)->get(route('murid.mandiri',['q'=>'Python']))->assertOk()->assertSee('Python Publik')->assertDontSee('Materi Rahasia Draft')->assertDontSee('Materi Privat');
+        $this->actingAs($student)->get(route('murid.mandiri'))->assertRedirect(route('level-view'));
         $this->get(route('materi.kelas.show',$private))->assertForbidden();
         $this->get(route('materi.kelas.show',$draft))->assertForbidden();
         $this->get(route('evaluasi.kelas.show',$quiz))->assertRedirect(route('materi.kelas.show',$material));

@@ -343,9 +343,9 @@
                                     class="rounded-full bg-indigo-600 px-4 py-2 text-[11px] font-extrabold text-white hover:bg-indigo-700">
                                     Dashboard Siswa
                                 </a>
-                                <a href="{{ route('murid.mandiri') }}"
+                                <a href="{{ route('level-view') }}"
                                     class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-50">
-                                    Belajar Mandiri
+                                    Peta Level CodePawth
                                 </a>
                                 <a href="{{ route('knowledge-card') }}"
                                     class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-50">

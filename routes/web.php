@@ -90,8 +90,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/dashboard', fn () => view('murid.dashboard', ['classes' => auth()->user()->joinedClasses()->with('teacher')->get()]))->name('dashboard');
 
-        Route::redirect('/modul', '/murid/belajar-mandiri')->name('modul');
-        Route::get('/belajar-mandiri', [\App\Http\Controllers\PublicLearningController::class, 'index'])->name('mandiri');
+        Route::redirect('/modul', '/level-view')->name('modul');
+        Route::redirect('/belajar-mandiri', '/level-view')->name('mandiri');
         Route::get('/belajar-mandiri/riwayat', [\App\Http\Controllers\PublicLearningController::class, 'history'])->name('mandiri.history');
 
         Route::get('/peta-level', [TeacherLevelController::class, 'index'])->name('peta-level');

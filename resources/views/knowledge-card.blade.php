@@ -116,7 +116,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="relative z-10 px-5 sm:px-7 pt-3 pb-1 flex items-center justify-between shrink-0">
-        <a href="{{ auth()->user()?->role === 'murid' ? route('murid.mandiri') : url('/level-view') }}"
+        <a href="{{ url('/level-view') }}"
             class="inline-flex items-center gap-2 text-slate-700 hover:text-blue-600 font-bold text-sm transition-colors group">
             <span
                 class="w-7 h-7 rounded-full bg-white shadow-2xs border border-slate-200/80 flex items-center justify-center group-hover:border-blue-300 group-hover:-translate-x-0.5 transition-all">
@@ -125,7 +125,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </span>
-            <span>{{ auth()->user()?->role === 'murid' ? 'Belajar Mandiri' : 'Peta Level' }}</span>
+            <span>Peta Level</span>
         </a>
 
         <div class="flex items-center gap-2.5">
@@ -269,7 +269,6 @@
                         class="kc-source-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 transition-all cursor-pointer">
                         Kelas Gurumu
                     </button>
-                    <button type="button" data-source="public" onclick="selectKcSource('public')" class="kc-source-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-600 transition-all cursor-pointer">Materi Publik</button>
                 </div>
 
                 <!-- Filter Level / Kelas -->
@@ -334,7 +333,7 @@
             decks: @json($knowledgeCardDecks ?? []),
             serverProgress: @json($serverProgress ?? []),
             flashcardBaseUrl: @json(url('/materi/flashcard')),
-            levelViewUrl: @json(auth()->user()?->role === 'murid' ? route('murid.mandiri') : url('/level-view')),
+            levelViewUrl: @json(url('/level-view')),
             cardMascotUrl: @json(asset('images/mascot_dashboard.png')),
             mascotAssets: [
                 @json(asset('images/mascot_peek.png')),
@@ -361,6 +360,59 @@
         let selectedSource = 'ALL';
         let flippedSet = new Set();
         let allFlipped = false;
+        let collapsedGroups = new Set();
+
+        try {
+            const savedCollapsed = JSON.parse(localStorage.getItem('codepawth_kc_collapsed_groups') || '[]');
+            if (Array.isArray(savedCollapsed)) {
+                collapsedGroups = new Set(savedCollapsed.map(String));
+            }
+        } catch (_) {}
+
+        function saveCollapsedGroups() {
+            try {
+                localStorage.setItem('codepawth_kc_collapsed_groups', JSON.stringify(Array.from(collapsedGroups)));
+            } catch (_) {}
+        }
+
+        function kcGroupDomId(groupKey) {
+            return String(groupKey).replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        window.toggleKcLevelGroup = function(groupKey) {
+            const key = String(groupKey);
+            const domId = kcGroupDomId(key);
+            const headerEl = document.getElementById(`kc-group-header-${domId}`);
+            const bodyEl = document.getElementById(`kc-group-body-${domId}`);
+            const triangleEl = document.getElementById(`kc-group-triangle-${domId}`);
+            const btnEl = document.getElementById(`kc-group-toggle-${domId}`);
+
+            const nextCollapsed = !collapsedGroups.has(key);
+            if (nextCollapsed) {
+                collapsedGroups.add(key);
+            } else {
+                collapsedGroups.delete(key);
+            }
+            saveCollapsedGroups();
+
+            if (bodyEl) {
+                bodyEl.classList.toggle('hidden', nextCollapsed);
+                bodyEl.classList.toggle('grid', !nextCollapsed);
+            }
+            if (headerEl) {
+                headerEl.classList.toggle('rounded-3xl', nextCollapsed);
+                headerEl.classList.toggle('rounded-t-3xl', !nextCollapsed);
+                headerEl.classList.toggle('border-b', !nextCollapsed);
+                headerEl.classList.toggle('border-white/80', !nextCollapsed);
+            }
+            if (triangleEl) {
+                triangleEl.classList.toggle('-rotate-90', nextCollapsed);
+            }
+            if (btnEl) {
+                btnEl.setAttribute('aria-expanded', String(!nextCollapsed));
+                btnEl.title = nextCollapsed ? 'Tampilkan kartu level ini' : 'Sembunyikan kartu level ini';
+            }
+        };
 
         // Kontrol opasitas bar pencarian saat header ditutup/dibuka
         function setSearchPanelDimmed(isDimmed) {
@@ -562,9 +614,13 @@
 
         function populateLevelDropdown() {
             const selectEl = document.getElementById('kc-level-select');
-            const filteredLevels = selectedSource === 'ALL' ?
-                ALL_LEVEL_OPTIONS :
-                ALL_LEVEL_OPTIONS.filter(opt => opt.sourceType === selectedSource);
+            const filteredLevels = selectedSource === 'ALL'
+                ? ALL_LEVEL_OPTIONS
+                : ALL_LEVEL_OPTIONS.filter(opt =>
+                    selectedSource === 'codepawth'
+                        ? (opt.sourceType === 'codepawth' || opt.sourceType === 'public')
+                        : opt.sourceType === selectedSource
+                );
 
             selectEl.innerHTML = `<option value="ALL">Semua Materi (${filteredLevels.length})</option>` +
                 filteredLevels.map(opt => {
@@ -645,7 +701,12 @@
             }
 
             const filtered = ALL_KC_CARDS.filter(card => {
-                if (selectedSource !== 'ALL' && card.sourceType !== selectedSource) return false;
+                if (selectedSource !== 'ALL') {
+                    const matchesSource = selectedSource === 'codepawth'
+                        ? (card.sourceType === 'codepawth' || card.sourceType === 'public')
+                        : card.sourceType === selectedSource;
+                    if (!matchesSource) return false;
+                }
                 if (selectedDeck !== 'ALL' && card.deckKey !== selectedDeck) return false;
 
                 if (query.length > 0) {
@@ -897,6 +958,9 @@
                     `;
                 }).join('');
 
+                const isGroupCollapsed = collapsedGroups.has(String(group.key));
+                const domId = kcGroupDomId(group.key);
+
                 return `
                 <section class="relative bg-gradient-to-b ${theme.sectionBg} rounded-3xl border-2 border-white ring-1 ${theme.sectionBorder} shadow-soft-card">
                     <!-- DEKORASI AWAN, BINTANG & PAW DI DALAM KOTAKAN SECTION LEVEL -->
@@ -922,7 +986,7 @@
                     </div>
 
                     <!-- HEADER SECTION DIVIDER LEVEL -->
-                    <div class="relative bg-gradient-to-r ${theme.header} rounded-t-3xl px-4 sm:px-5 py-3 border-b border-white/80 flex items-center justify-between gap-3">
+                    <div id="kc-group-header-${domId}" class="relative bg-gradient-to-r ${theme.header} ${isGroupCollapsed ? 'rounded-3xl' : 'rounded-t-3xl border-b border-white/80'} px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-all">
                         <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-t-3xl" aria-hidden="true">
                             <div class="absolute -top-6 left-36 w-24 h-24 rounded-full bg-white/45"></div>
                             <div class="absolute -bottom-8 right-32 w-28 h-28 rounded-full bg-white/40"></div>
@@ -934,7 +998,7 @@
                             </svg>
                         </div>
 
-                        <div class="relative z-10 flex items-center gap-2.5 flex-wrap min-w-0 pr-20 sm:pr-28">
+                        <div class="relative z-10 flex items-center gap-2.5 flex-wrap min-w-0">
                             <div class="w-8 h-8 rounded-xl bg-white border border-amber-200 flex items-center justify-center ${theme.starColor} shrink-0 shadow-2xs">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                                     <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"/>
@@ -954,10 +1018,27 @@
                             </span>
                         </div>
 
-                        <div class="relative z-10 flex items-center gap-3 shrink-0">
-                            <div class="hidden sm:flex items-center gap-1.5 mr-20">
+                        <div class="relative z-10 flex items-center gap-2.5 shrink-0 mr-16 sm:mr-20">
+                            <div class="hidden md:flex items-center gap-1.5 mr-1">
                                 ${dotsHtml}
                             </div>
+
+                            <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-white/90 border border-white text-[11px] font-extrabold text-slate-600 shadow-2xs">
+                                ${group.cards.length} kartu
+                            </span>
+
+                            <button
+                                type="button"
+                                id="kc-group-toggle-${domId}"
+                                onclick="toggleKcLevelGroup('${escapeHtml(group.key)}')"
+                                aria-expanded="${!isGroupCollapsed}"
+                                title="${isGroupCollapsed ? 'Tampilkan kartu level ini' : 'Sembunyikan kartu level ini'}"
+                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-blue-600 border border-blue-200/80 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+                            >
+                                <svg id="kc-group-triangle-${domId}" class="w-3.5 h-3.5 transition-transform duration-200 ${isGroupCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 8l6 8 6-8H6z"/>
+                                </svg>
+                            </button>
                         </div>
 
                         <img
@@ -968,7 +1049,7 @@
                     </div>
 
                     <!-- Grid Kartu Flashcard Landscape Compact (2 Kolom) -->
-                    <div class="relative z-10 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div id="kc-group-body-${domId}" class="relative z-10 p-4 sm:p-5 ${isGroupCollapsed ? 'hidden' : 'grid'} grid-cols-1 lg:grid-cols-2 gap-4">
                         ${cardsHtml}
                     </div>
                 </section>

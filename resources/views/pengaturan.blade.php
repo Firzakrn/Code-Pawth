@@ -15,13 +15,20 @@
     $userName = $user->name;
     $userEmail = $user->email;
 
-    // Data khusus Murid
+    // Data khusus Murid (diambil langsung dari progres riil database tanpa menambah tabel)
     $currentJenjang = strtoupper($user->jenjang ?? session('jenjang', 'SMP'));
-    $totalBintang = (int) ($user->total_bintang ?? 18);
-    $nilaiKelasSekarang = (int) ($user->nilai_kelas ?? 88);
-    $joinedClasses =
-        !$isGuru && method_exists($user, 'joinedClasses') ? $user->joinedClasses()->with('teacher')->get() : collect();
-    $demoClassCode = 'DEMO-PAWTH';
+    $studentStats = !$isGuru ? \App\Services\StudentProfileStats::forStudent($user) : null;
+    $totalBintang = (int) ($studentStats['total_stars'] ?? 0);
+    $totalBintangMax = (int) ($studentStats['max_stars'] ?? 0);
+    $studentLevel = (int) ($studentStats['student_level'] ?? 1);
+    $studentRank = (string) ($studentStats['rank_label'] ?? 'Pemula Kode');
+    $starsPerLevel = (int) ($studentStats['stars_per_level'] ?? 6);
+    $starsInLevel = (int) ($studentStats['stars_in_level'] ?? 0);
+    $starsToNextLevel = (int) ($studentStats['stars_to_next_level'] ?? 6);
+    $levelProgressPercent = (int) ($studentStats['level_progress_percent'] ?? 0);
+    $joinedClasses = $studentStats['joined_classes'] ?? collect();
+    $classCards = $studentStats['class_cards'] ?? [];
+    $demoClassCode = \App\Services\StudentProfileStats::DEMO_CLASS_CODE;
 
     // Data khusus Guru
     $teachingClassesCount = $isGuru && method_exists($user, 'teachingClasses') ? $user->teachingClasses()->count() : 0;
@@ -283,13 +290,14 @@
                                 </div>
                                 <div>
                                     <div class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                                        <span id="stat-total-stars">{{ $totalBintang }}</span>
+                                        <span id="stat-total-stars">{{ $totalBintang }}</span><span
+                                            class="text-xs font-bold text-slate-500"> / {{ $totalBintangMax }}</span>
                                     </div>
                                     <div class="text-[11px] font-bold text-amber-700">Total Bintang</div>
                                 </div>
                             </div>
 
-                            <!-- Nilai Kelas Sekarang -->
+                            <!-- Level Belajar (Dihitung dari Total Bintang) -->
                             <div
                                 class="rounded-2xl bg-[#EBF3FF]/90 border border-blue-200/80 p-3.5 flex flex-col justify-between gap-2">
                                 <div
@@ -301,26 +309,27 @@
                                 </div>
                                 <div>
                                     <div class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                                        <span id="stat-class-score">{{ $nilaiKelasSekarang }}</span><span
-                                            class="text-xs font-bold text-slate-500"> / 100</span>
+                                        <span id="stat-student-level">Level {{ $studentLevel }}</span>
                                     </div>
-                                    <div id="stat-class-label" class="text-[11px] font-bold text-blue-700">
-                                        Nilai Kelas {{ $currentJenjang }}
+                                    <div id="stat-level-rank" class="text-[11px] font-bold text-blue-700">
+                                        {{ $studentRank }}
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Progress Bar Nilai Kelas -->
+                        <!-- Progress Bar Level Berikutnya (berdasarkan Total Bintang) -->
                         <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 space-y-1.5">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-slate-600">Ketuntasan Kelas Sekarang</span>
-                                <span id="stat-class-predikat" class="font-extrabold text-emerald-600">Sangat Baik</span>
+                            <div class="flex items-center justify-between text-xs gap-2">
+                                <span class="font-bold text-slate-600">Progres ke Level {{ $studentLevel + 1 }}</span>
+                                <span id="stat-level-progress-label" class="font-extrabold text-blue-700">
+                                    {{ $starsInLevel }} / {{ $starsPerLevel }} ★ ({{ $starsToNextLevel }} ★ lagi)
+                                </span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
                                 <div id="stat-class-bar"
                                     class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-300"
-                                    style="width: {{ min(100, max(0, $nilaiKelasSekarang)) }}%;"></div>
+                                    style="width: {{ min(100, max(0, $levelProgressPercent)) }}%;"></div>
                             </div>
                         </div>
                     </div>
@@ -332,25 +341,42 @@
                             <h3 class="text-sm font-extrabold text-slate-900">Status Kelas Belajar</h3>
                             <span
                                 class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-[10px] font-extrabold text-blue-700">
-                                {{ $joinedClasses->isNotEmpty() ? $joinedClasses->count() . ' Kelas' : 'Kelas Demo Mandiri' }}
+                                {{ $joinedClasses->isNotEmpty() ? $joinedClasses->count() . ' Kelas' : 'Belajar Mandiri' }}
                             </span>
                         </div>
 
                         @if ($joinedClasses->isNotEmpty())
                             <div class="space-y-2">
-                                @foreach ($joinedClasses as $cls)
+                                @foreach ($classCards as $card)
+                                    @php
+                                        $cls = $card['class'];
+                                        $hasLevels = $card['total_levels'] > 0;
+                                        $isComplete = $hasLevels && $card['percent'] === 100;
+                                        $completionBadgeClass = $isComplete
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : ($hasLevels && $card['percent'] > 0
+                                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                                : 'bg-slate-50 text-slate-600 border-slate-200');
+                                    @endphp
                                     <div
-                                        class="rounded-2xl bg-blue-50/70 border border-blue-100 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                        <div>
-                                            <div class="text-xs font-extrabold text-slate-900">{{ $cls->name }}</div>
-                                            <div class="text-[11px] text-slate-500">
-                                                Guru: {{ $cls->teacher->name ?? 'Tim CodePawth' }} • Kode: <span
-                                                    class="font-bold text-blue-700">{{ $cls->code }}</span>
+                                        class="rounded-2xl bg-blue-50/70 border border-blue-100 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold text-slate-900 truncate">{{ $cls->name }}</div>
+                                            <div class="text-[11px] text-slate-500 leading-snug">
+                                                Guru: {{ $cls->teacher->name ?? 'Tim CodePawth' }} • Kode:
+                                                <span class="font-bold text-blue-700">{{ $cls->join_code ?: '-' }}</span>
+                                            </div>
+                                            <div class="text-[10px] font-semibold text-amber-700 mt-0.5">
+                                                ★ {{ $card['earned_stars'] }} / {{ $card['max_stars'] }} Bintang
                                             </div>
                                         </div>
                                         <span
-                                            class="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-blue-700 border border-blue-100">
-                                            {{ $cls->level }}
+                                            class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold shrink-0 {{ $completionBadgeClass }}">
+                                            @if ($hasLevels)
+                                                {{ $card['completed_levels'] }}/{{ $card['total_levels'] }} Level • {{ $card['percent'] }}%
+                                            @else
+                                                Belum Ada Level
+                                            @endif
                                         </span>
                                     </div>
                                 @endforeach
@@ -366,6 +392,9 @@
                                         <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">
                                             Kelas Demo CodePawth
                                         </h4>
+                                        <div class="text-[11px] font-bold text-blue-700 mt-0.5">
+                                            {{ $studentStats['demo_completed_levels'] }}/{{ $studentStats['demo_total_levels'] }} Level Tuntas • {{ $studentStats['demo_percent'] }}%
+                                        </div>
                                     </div>
                                     <button type="button" onclick="copyDemoCode('{{ $demoClassCode }}')"
                                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-extrabold transition-colors cursor-pointer shrink-0">
@@ -564,7 +593,7 @@
                                 <p class="text-[11px] text-rose-600/80 mt-0.5">
                                     {{ $isGuru
                                         ? 'Seluruh profil pengajar, daftar kelas yang dibuat, dan materi di dalamnya akan dihapus permanen.'
-                                        : 'Seluruh data profil, total bintang, dan riwayat nilai kelas akan dihapus permanen.' }}
+                                        : 'Seluruh data profil, total bintang, dan level belajar kamu akan dihapus permanen.' }}
                                 </p>
                             </div>
                         </div>
@@ -602,7 +631,7 @@
                 <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                     {{ $isGuru
                         ? 'Semua data kelas yang kamu kelola dan materi di dalamnya akan hilang dan tidak dapat dikembalikan lagi.'
-                        : 'Semua capaian Total Bintang dan Nilai Kelas kamu akan hilang dan tidak dapat dikembalikan lagi.' }}
+                        : 'Semua capaian Total Bintang dan Level Belajar kamu akan hilang dan tidak dapat dikembalikan lagi.' }}
                 </p>
             </div>
 

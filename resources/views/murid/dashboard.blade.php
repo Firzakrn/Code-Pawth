@@ -255,7 +255,7 @@
                     </div>
 
                     <div class="relative z-10 flex flex-wrap items-center gap-3 pt-2">
-                        <a href="{{ route('murid.mandiri') }}"
+                        <a href="{{ route('level-view') }}"
                             class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-xs sm:text-sm px-6 py-3 shadow-md transition-all">
                             <span>Mulai Belajar</span>
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -447,7 +447,7 @@
                                 gurumu pada kolom di atas.
                             </p>
                             <div class="pt-2">
-                                <a href="{{ route('murid.mandiri') }}"
+                                <a href="{{ route('level-view') }}"
                                     class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-5 py-2.5 shadow-soft-blue transition-all">
                                     <span>Mulai Belajar Mandiri</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"
