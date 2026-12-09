@@ -252,7 +252,7 @@
                 </div>
             </div>
 
-            @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl ?? url('/level-view'),'backLabel'=>(($teacherEvaluation ?? null)?->visibility === 'public')?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
+            @include('materi.navigasi-hasil-belajar', ['backUrl'=>$evaluationReturnUrl ?? url('/level-view'),'backLabel'=>(($teacherEvaluation ?? null)?->visibility === 'public')?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
         </div>
     </div>
 @endsection

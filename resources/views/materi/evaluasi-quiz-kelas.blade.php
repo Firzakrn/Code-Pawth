@@ -148,7 +148,7 @@
         <div id="quiz-result-score" class="text-4xl font-extrabold text-blue-600"></div>
         <p id="quiz-result-desc" class="text-sm text-slate-600 whitespace-pre-line"></p>
         <p id="quiz-save-note" class="text-xs text-slate-500"></p>
-        @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public' ? 'Kembali ke Belajar Mandiri' : 'Kembali ke Peta Level','retryLabel'=>'Ulangi Quiz'])
+        @include('materi.navigasi-hasil-belajar', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public' ? 'Kembali ke Belajar Mandiri' : 'Kembali ke Peta Level','retryLabel'=>'Ulangi Quiz'])
         <button id="quiz-review-btn" type="button" class="w-full rounded-full border border-blue-100 bg-white py-2 px-3 text-sm font-bold text-blue-600">Lihat Jawaban</button>
     </div>
 </div>

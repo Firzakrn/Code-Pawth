@@ -100,7 +100,7 @@
 
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row relative">
     @include('components.icon-sprite')
-    @includeIf('additional')
+    @includeIf('panel-tentang-bantuan')
 
     <!-- =====================================================================
          SIDEBAR NAVIGASI DINAMIS (SISWA / TAMU VS GURU)

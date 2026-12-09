@@ -89,7 +89,7 @@
 
 <body
     class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between relative selection:bg-blue-600 selection:text-white">
-    @include('additional')
+    @include('panel-tentang-bantuan')
     <!-- =====================================================================
          DEKORASI BACKGROUND (SVG BLOB AWAN, SPARKLES & DOTS)
     ====================================================================== -->

@@ -187,7 +187,7 @@ class TeacherLevelController extends Controller
             }
         }
 
-        return view('guru.level-view', compact(
+        return view('guru.peta-level-guru', compact(
             'teacherClasses',
             'selectedClass',
             'teacherLevels',

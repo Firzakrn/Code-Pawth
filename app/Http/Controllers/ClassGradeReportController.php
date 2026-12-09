@@ -41,7 +41,7 @@ class ClassGradeReportController extends Controller
             foreach ($rows as $r) fputcsv($out, [$r['level']->position,$safe($r['level']->title),$safe($r['class']->name),$safe($r['class']->level),$safe($r['evaluations']->pluck('title')->implode(', ') ?: 'Materi saja'),$r['submitted'],$r['students']->count(),$r['submission_percent'],$r['average'],$r['report_status']], ',', '"', '');
             fclose($out);
         }, 'rekap-level.csv', ['Content-Type'=>'text/csv; charset=UTF-8']);
-        return view('guru.rekap-nilai', compact('classes','rows','classId','summary'));
+        return view('guru.rekap-nilai-kelas', compact('classes','rows','classId','summary'));
     }
 
     public function show(Request $request, int $class, int $level)
@@ -50,7 +50,7 @@ class ClassGradeReportController extends Controller
         $learningLevel=LearningLevel::where('teacher_id',$request->user()->id)->where('learning_class_id',$classroom->id)->findOrFail($level);
         $r=$this->levelRow($classroom,$learningLevel);
         abort_if($r===null,404);
-        return view('guru.rekap-nilai-level',compact('r'));
+        return view('guru.detail-nilai-level',compact('r'));
     }
 
     private function levelRow($class, LearningLevel $level): ?array

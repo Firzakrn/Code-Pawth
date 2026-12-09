@@ -69,10 +69,10 @@ class TeacherEvaluationController extends Controller
     {
         return match ($template) {
             'matching' =>
-                'guru.studio-konten.evaluasi.pencocokan',
+                'guru.studio-konten.evaluasi.mencocokkan-pasangan',
 
             'code_choice' =>
-                'guru.studio-konten.evaluasi.quiz-pemrograman',
+                'guru.studio-konten.evaluasi.quiz-pilgan',
 
             'flowchart' =>
                 'guru.studio-konten.evaluasi.flowchart',
@@ -242,7 +242,7 @@ class TeacherEvaluationController extends Controller
                 : route('murid.peta-level', ['class_id' => $evaluation->learning_class_id]);
             if ($evaluation->visibility === 'public') $evaluationReturnUrl = $isOwner ? route('guru.studio') : route('murid.mandiri');
 
-            return view('materi.quiz-guru', compact(
+            return view('materi.evaluasi-quiz-kelas', compact(
                 'quizQuestions', 'teacherMaterial', 'teacherEvaluation', 'evaluationReturnUrl'
             ));
         }
@@ -269,7 +269,7 @@ class TeacherEvaluationController extends Controller
                 : route('murid.peta-level', ['class_id' => $evaluation->learning_class_id]);
             if ($evaluation->visibility === 'public') $evaluationReturnUrl = $isOwner ? route('guru.studio') : route('murid.mandiri');
 
-            return view('materi.flowchart-guru', compact(
+            return view('materi.evaluasi-flowchart-kelas', compact(
                 'flowQuestion', 'flowAnswerDigest', 'teacherMaterial', 'teacherEvaluation', 'evaluationReturnUrl'
             ));
         }
@@ -320,7 +320,7 @@ class TeacherEvaluationController extends Controller
             'items' => $items,
         ];
 
-        // Kompatibilitas dengan layouts.materi dan materi.evaluasi.
+        // Kompatibilitas dengan layouts.materi dan materi.evaluasi-mencocokkan.
         $demoDeck = $teacherDeck;
         $teacherMaterial = $evaluation;
         $teacherEvaluation = $evaluation;
@@ -330,7 +330,7 @@ class TeacherEvaluationController extends Controller
             : route('murid.peta-level', ['class_id' => $evaluation->learning_class_id]);
             if ($evaluation->visibility === 'public') $evaluationReturnUrl = $isOwner ? route('guru.studio') : route('murid.mandiri');
 
-        return view('materi.evaluasi', compact(
+        return view('materi.evaluasi-mencocokkan', compact(
             'teacherDeck',
             'demoDeck',
             'teacherMaterial',

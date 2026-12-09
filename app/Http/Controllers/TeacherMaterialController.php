@@ -76,7 +76,7 @@ class TeacherMaterialController extends Controller
             ->latest()
             ->get();
 
-        return view('guru.studio-konten.materi.index', compact('materials'));
+        return view('guru.studio-konten.materi.daftar-materi', compact('materials'));
     }
 
     /*
@@ -173,9 +173,9 @@ class TeacherMaterialController extends Controller
     private function editorView(string $type): string
     {
         return match ($type) {
-            'coding' => 'guru.studio-konten.materi.coding-editor',
-            'artikel', 'foto' => 'guru.studio-konten.materi.penjelasan-gambar',
-            default => 'guru.studio-konten.materi.editor',
+            'coding' => 'guru.studio-konten.materi.editor-coding-python',
+            'artikel', 'foto' => 'guru.studio-konten.materi.editor-materi-bergambar',
+            default => 'guru.studio-konten.materi.editor-materi',
         };
     }
 
@@ -1318,7 +1318,7 @@ class TeacherMaterialController extends Controller
             }
 
             return view(
-                'materi.coding-guru',
+                'materi.coding',
                 compact(
                     'teacherCoding',
                     'teacherMaterial',
@@ -1342,7 +1342,7 @@ class TeacherMaterialController extends Controller
             404
         );
 
-        return view('guru.konten-guru', [
+        return view('guru.tampilan-artikel-foto', [
             'material' => $material,
             'teacherMaterial' => $teacherMaterial,
             'lessonReturnUrl' => $lessonReturnUrl,

@@ -424,4 +424,4 @@
 @endpush
 @endif
 
-@include('guru.studio-konten.shared.public-target-script')
+@include('guru.studio-konten.shared.arsip-publikasi-script')

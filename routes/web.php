@@ -19,7 +19,7 @@ use App\Http\Middleware\EnsureRole;
 |--------------------------------------------------------------------------
 */
 
-Route::view('/', 'welcome')->name('home');
+Route::view('/', 'landing-page')->name('home');
 Route::get('/level-view', [MateriController::class, 'levelView'])->name('level-view');
 Route::get('/knowledge-card', [MateriController::class, 'knowledgeCard'])->name('knowledge-card');
 Route::redirect('/auth', '/login')->name('auth');
@@ -91,7 +91,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', function () {
             $studentStats = \App\Services\StudentProfileStats::forStudent(auth()->user());
 
-            return view('murid.dashboard', [
+            return view('murid.dashboard-murid', [
                 'classes' => $studentStats['joined_classes'],
                 'totalBintang' => $studentStats['total_stars'],
                 'studentLevel' => $studentStats['student_level'],
@@ -122,7 +122,7 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/dashboard', fn () => view('guru.dashboard', ['classes' => auth()->user()->teachingClasses()->withCount('students')->latest()->get()]))->name('dashboard');
+        Route::get('/dashboard', fn () => view('guru.dashboard-guru', ['classes' => auth()->user()->teachingClasses()->withCount('students')->latest()->get()]))->name('dashboard');
 
         Route::post('/kelas', [ClassroomController::class, 'store'])->name('kelas.store');
 

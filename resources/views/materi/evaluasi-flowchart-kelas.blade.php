@@ -168,7 +168,7 @@
         <h3 id="flow-result-title" class="text-xl font-extrabold text-slate-900"></h3>
         <div id="flow-result-score" class="text-4xl font-extrabold text-blue-600"></div>
         <p id="flow-result-description" class="text-sm text-slate-600"></p>
-        @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public'?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
+        @include('materi.navigasi-hasil-belajar', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public'?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
     </div>
 </div>
 @endsection

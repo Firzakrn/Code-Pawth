@@ -311,7 +311,7 @@
             @yield('materi_stats')
         </div>
 
-        <!-- KOTAKAN TAB FOLDER TERPUSAT (SD: Flashcard -> Evaluasi | SMP: Flashcard -> Flowchart -> Evaluasi) -->
+        <!-- TAB FOLDER TERPUSAT -->
         <div class="flex-1 min-h-0 flex flex-col">
             <div class="flex items-end justify-between px-2 shrink-0">
                 <div class="flex items-center gap-1.5">
@@ -423,6 +423,7 @@
                                 <span>Flowchart</span>
                             </a>
                         @endif
+                        @endif
                     @endif
 
                     <!-- TAB 3: CODING PYTHON (Muncul setelah Flowchart untuk SMP & SMA) -->
@@ -465,7 +466,8 @@
                         @endif
                     @endif
 
-                    <!-- TAB 4: EVALUASI -->
+                    <!-- TAB EVALUASI (ditampilkan jika Coding tidak menjadi evaluasi level) -->
+                    @if (!$hasCoding)
                     @if ($currentStep === 'evaluasi')
                         <div
                             class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-t-2xl bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs">
@@ -513,7 +515,7 @@
                 <x-rating-stars id="material-result-stars" :value="0" :total="3" class="justify-center" />
                 <h3 id="material-result-title" class="text-xl font-extrabold text-slate-900">Materi Selesai!</h3>
                 <p id="material-result-description" class="text-sm text-slate-600"></p>
-                @include('materi.result-navigation', ['backUrl'=>$kelasBackUrl,'backLabel'=>$isPublicLearning?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level','retryLabel'=>'Ulangi Materi'])
+                @include('materi.navigasi-hasil-belajar', ['backUrl'=>$kelasBackUrl,'backLabel'=>$isPublicLearning?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level','retryLabel'=>'Ulangi Materi'])
             </div>
         </div>
     @endif
@@ -545,6 +547,7 @@
             canSaveProgress: @json($canSaveProgress ?? false),
             progressStoreUrl: @json(route('materi.progress.store')),
             csrfToken: @json(csrf_token()),
+            isGuest: @json(auth()->guest()),
             flowchartChallenge: @json($flowchartChallenge ?? null),
             codingMaterial: @json($codingMaterial ?? null),
             hasCoding: @json($hasCoding),
@@ -734,6 +737,6 @@
         });
     </script>
 
-    @include('additional')
+    @include('panel-tentang-bantuan')
     @stack('scripts')
 @endsection

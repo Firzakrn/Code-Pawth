@@ -324,7 +324,7 @@ class MateriController extends Controller
                 ->get(['jenjang', 'level_id', 'score', 'stars'])
             : collect();
 
-        return view('level-view', [
+        return view('murid.peta-level-murid', [
             'canSaveProgress' => $canSaveProgress,
             'serverProgress' => $serverProgress,
             'demoLevels' => $demoLevels,
@@ -521,7 +521,7 @@ class MateriController extends Controller
             ? reset($knowledgeCardDecks)
             : ['levelTitle' => self::DEMO_CLASS_NAME, 'items' => []];
 
-        return view('knowledge-card', [
+        return view('murid.knowledge-card', [
             'canSaveProgress' => $canSaveProgress,
             'serverProgress' => $serverProgress,
             'demoDeck' => $demoDeck,
