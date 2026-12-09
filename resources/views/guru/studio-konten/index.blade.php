@@ -1457,12 +1457,12 @@
                 flowButtons.innerHTML = `
         <button type="button" id="cb-edit-flow"
             class="cb-btn" aria-pressed="false">
-            🧩 Susun Flowchart
+            <svg class="inline-block h-4 w-4" aria-hidden="true"><use href="#icon-puzzle"></use></svg> Susun Flowchart
         </button>
 
         <button type="button" id="cb-preview-flow"
             class="cb-btn" aria-pressed="true">
-            👁 Preview Awal
+            <svg class="inline-block h-4 w-4" aria-hidden="true"><use href="#icon-eye"></use></svg> Preview Awal
         </button>
     `;
 
@@ -1527,7 +1527,7 @@
 
             <button type="button"
                 id="cb-link" class="cb-btn cb-primary">
-                ↗ Hubungkan
+                <svg class="inline-block h-4 w-4" aria-hidden="true"><use href="#icon-flowchart"></use></svg> Hubungkan
             </button>
 
             <button type="button"
@@ -1988,12 +1988,12 @@
                 codeControls.innerHTML = `
         <button type="button" id="cb-guided"
             class="cb-btn" aria-pressed="true">
-            ⌨️ Editor Terpandu
+            <svg class="inline-block h-4 w-4" aria-hidden="true"><use href="#icon-keyboard"></use></svg> Editor Terpandu
         </button>
 
         <button type="button" id="cb-example"
             class="cb-btn" aria-pressed="false">
-            📝 Contoh Kode Guru
+            <svg class="inline-block h-4 w-4" aria-hidden="true"><use href="#icon-document"></use></svg> Contoh Kode Guru
         </button>
     `;
 

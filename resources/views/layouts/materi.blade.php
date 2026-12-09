@@ -510,7 +510,7 @@
         <div id="material-result-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="material-result-title">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 max-h-[90vh] overflow-y-auto">
                 <img src="{{ asset('images/mascot_happy.png') }}" alt="" class="w-24 h-24 mx-auto object-contain">
-                <div id="material-result-stars" class="text-3xl text-amber-400"></div>
+                <x-rating-stars id="material-result-stars" :value="0" :total="3" class="justify-center" />
                 <h3 id="material-result-title" class="text-xl font-extrabold text-slate-900">Materi Selesai!</h3>
                 <p id="material-result-description" class="text-sm text-slate-600"></p>
                 @include('materi.result-navigation', ['backUrl'=>$kelasBackUrl,'backLabel'=>$isPublicLearning?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level','retryLabel'=>'Ulangi Materi'])
@@ -617,7 +617,7 @@
                         const modal=document.getElementById('material-result-modal');
                         if (!modal) {location.assign(result.next_url);return;}
                         const stars=Number(result.stars || 0);
-                        document.getElementById('material-result-stars').textContent=window.MATERI_CTX.publicLearning?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
+                        window.renderRatingStars(document.getElementById('material-result-stars'), window.MATERI_CTX.publicLearning ? null : stars);
                         document.getElementById('material-result-title').textContent=result.completed && !window.MATERI_CTX.publicLearning?'Selamat, Level Tuntas!':'Materi Selesai!';
                         document.getElementById('material-result-description').textContent=result.completed && !window.MATERI_CTX.publicLearning?`Progres tersimpan — ${stars} bintang!`:'Progres belajarmu berhasil disimpan.';
                         const focus=window.configureLearningResult(modal,result,()=>location.reload(),true);

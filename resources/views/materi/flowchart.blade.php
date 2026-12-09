@@ -462,7 +462,7 @@
                         ? (slotValidation[slotKey]
                             ? '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
                             : '<svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>')
-                        : '<span class="text-[10px] font-bold text-slate-400 hover:text-rose-500 shrink-0">✕</span>'
+                        : '<span class="text-[10px] font-bold text-slate-400 hover:text-rose-500 shrink-0"><svg class="h-3 w-3" aria-hidden="true"><use href="#icon-x"></use></svg></span>'
                     }
                 `;
                 }

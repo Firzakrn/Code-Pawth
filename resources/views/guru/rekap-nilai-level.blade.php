@@ -37,7 +37,7 @@
                 <td class="p-4 text-slate-700">{{ $r['evaluations']->pluck('title')->implode(', ') ?: 'Materi saja' }}</td>
                 <td class="p-4 whitespace-nowrap">{{ $state['progress'] }}%<div class="mt-2 w-20 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-600" style="width:{{ max(0,min(100,$state['progress'])) }}%"></div></div></td>
                 <td class="p-4 font-extrabold text-blue-700">{{ $state['score'] ?? '—' }}</td>
-                <td class="p-4 whitespace-nowrap"><span class="text-amber-400">{{ str_repeat('★', $state['stars']) }}</span><span class="text-slate-300">{{ str_repeat('☆', 3 - $state['stars']) }}</span></td>
+                <td class="p-4 whitespace-nowrap"><x-rating-stars :value="$state['stars']" :total="3" /></td>
                 <td class="p-4"><span class="inline-block rounded-full px-3 py-1 text-xs font-bold {{ $state['completed']?'bg-emerald-50 text-emerald-700':'bg-slate-100 text-slate-600' }}">{{ $status }}</span></td>
                 <td class="p-4"><button type="button" data-open-dialog="student-{{ $s['id'] }}" class="rounded-full bg-blue-50 text-blue-700 px-4 py-2 font-bold whitespace-nowrap">Detail ›</button></td>
             </tr>
@@ -50,10 +50,10 @@
         <header class="bg-gradient-to-r from-blue-50 to-indigo-100 p-5 sm:p-7 flex gap-4 items-center">
             <img src="{{ asset('images/mascot_cheers.png') }}" alt="" class="w-16 h-16 object-contain">
             <div class="flex-1 min-w-0"><p class="text-xs font-extrabold text-blue-600">RINCIAN CAPAIAN SISWA</p><h2 id="student-title-{{ $s['id'] }}" class="text-xl font-extrabold break-words">{{ $s['name'] }}</h2><p class="text-sm text-slate-500">{{ $r['class']->name }} · Level {{ $r['level']->position }}</p></div>
-            <button type="button" data-close-dialog class="rounded-full bg-white px-3 py-1 text-slate-600" aria-label="Tutup rincian">×</button>
+            <button type="button" data-close-dialog class="rounded-full bg-white p-2 text-slate-600" aria-label="Tutup rincian"><x-icon name="x" class="h-4 w-4" /></button>
         </header>
         <div class="p-5 sm:p-7 space-y-4">
-            <div class="rounded-2xl bg-blue-50 p-4 flex justify-between items-center gap-3"><div><p class="text-xs font-bold text-blue-600">{{ $r['level']->title }}</p><p class="text-sm text-slate-600">Progres: {{ $s['state']['progress'] }}% · {{ $s['state']['completed']?str_repeat('★', $s['state']['stars']).' Tuntas':'Belum tuntas' }}</p></div><div class="text-right"><p class="text-xs text-slate-500">NILAI LEVEL</p><p class="text-2xl font-extrabold text-blue-700">{{ $s['state']['score']??'—' }}</p></div></div>
+            <div class="rounded-2xl bg-blue-50 p-4 flex justify-between items-center gap-3"><div><p class="text-xs font-bold text-blue-600">{{ $r['level']->title }}</p><p class="text-sm text-slate-600">Progres: {{ $s['state']['progress'] }}%</p></div><div class="flex items-center gap-3"><x-rating-stars :value="$s['state']['stars']" :total="3" /> <span class="text-sm text-slate-600">{{ $s['state']['completed'] ? 'Tuntas' : 'Belum tuntas' }}</span><div class="text-right"><p class="text-xs text-slate-500">NILAI LEVEL</p><p class="text-2xl font-extrabold text-blue-700">{{ $s['state']['score']??'—' }}</p></div></div></div>
             <h3 class="text-xs font-extrabold text-slate-500 uppercase">Rincian aktivitas materi</h3>
             @forelse($r['materials'] as $material)<div class="rounded-xl bg-slate-50 p-3 flex gap-3 justify-between text-sm"><span>{{ $material->title }}</span><span class="font-bold text-blue-700">{{ $s['state']['done_materials']->contains($material->id)?'Selesai':'Belum selesai' }}</span></div>@empty<p class="text-sm text-slate-500">Tidak ada materi pendamping.</p>@endforelse
             <h3 class="text-xs font-extrabold text-slate-500 uppercase">Riwayat evaluasi</h3>

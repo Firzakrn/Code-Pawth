@@ -79,7 +79,7 @@
       {{-- 1. INFORMASI EVALUASI --}}
       <section class="bg-white/95 border border-white rounded-3xl shadow-sm p-5 sm:p-7 space-y-4">
         <div class="flex items-center gap-3">
-          <span class="rounded-2xl bg-blue-50 p-3 text-blue-600 text-xl">📝</span>
+          <span class="rounded-2xl bg-blue-50 p-3 text-blue-600"><x-icon name="document" class="h-6 w-6" /></span>
           <div><h2 class="text-xl font-extrabold text-slate-900">Informasi Evaluasi</h2><p class="text-sm text-slate-500">Judul, jenjang, kelas tujuan, dan nilai lulus.</p></div>
         </div>
         <div>
@@ -101,7 +101,7 @@
       {{-- 2. SOAL TAMPIL DI ATAS FLOWCHART --}}
       <section class="bg-white/95 border border-white rounded-3xl shadow-sm p-5 sm:p-7 space-y-4" id="ev-soal-panel">
         <div class="flex items-center gap-3">
-          <span class="rounded-2xl bg-blue-50 p-3 text-blue-600 text-xl">✏️</span>
+          <span class="rounded-2xl bg-blue-50 p-3 text-blue-600"><x-icon name="pencil" class="h-6 w-6" /></span>
           <div><h2 class="text-xl font-extrabold text-slate-900">Soal / Tantangan untuk Siswa</h2><p class="text-sm text-slate-500">Pertanyaan ini akan muncul di atas kanvas flowchart siswa.</p></div>
         </div>
         <div class="flex flex-col sm:flex-row gap-4 items-center bg-blue-50/70 rounded-2xl p-4 border border-blue-100">
@@ -129,7 +129,7 @@
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <section class="lg:col-span-5 min-w-0 space-y-3">
-            <div class="flex items-center justify-between gap-2"><strong class="text-blue-700 text-xs">♧ Alur Flowchart</strong><span class="text-slate-400 text-[11px]">Geser bentuk dan hubungkan panah</span></div>
+            <div class="flex items-center justify-between gap-2"><strong class="inline-flex items-center gap-1 text-blue-700 text-xs"><x-icon name="flowchart" class="h-4 w-4" /> Alur Flowchart</strong><span class="text-slate-400 text-[11px]">Geser bentuk dan hubungkan panah</span></div>
             <div id="cb-original-flowchart" style="display:none" aria-hidden="true"></div>
             <div id="cb-flow-controls" class="hidden" aria-hidden="true"><button id="cb-flow-preview" type="button"></button><button id="cb-flow-builder" type="button"></button></div>
             <div id="cb-builder-panel" class="cb-surface">
@@ -140,22 +140,22 @@
                 <g id="cb-edges"></g><g id="cb-nodes"></g>
               </svg>
               <div class="cb-row"><label for="cb-label" class="text-xs font-bold text-slate-700">Teks bentuk:</label><input type="text" id="cb-label" maxlength="500" class="cb-input" placeholder="Klik bentuk untuk mengedit teks"><button id="cb-delete" class="cb-btn" type="button">Hapus Bentuk</button></div>
-              <div class="cb-row"><select id="cb-edge-label" class="cb-select" aria-label="Label panah"><option value="">Panah biasa</option><option value="Ya">Ya</option><option value="Tidak">Tidak</option><option value="True">True</option><option value="False">False</option></select><button id="cb-link" class="cb-btn cb-primary" type="button">↗ Hubungkan</button><button id="cb-remove-edge" class="cb-btn" type="button">Hapus Panah Keluar</button></div>
+              <div class="cb-row"><select id="cb-edge-label" class="cb-select" aria-label="Label panah"><option value="">Panah biasa</option><option value="Ya">Ya</option><option value="Tidak">Tidak</option><option value="True">True</option><option value="False">False</option></select><button id="cb-link" class="cb-btn cb-primary inline-flex items-center gap-1" type="button"><x-icon name="flowchart" class="h-4 w-4" /> Hubungkan</button><button id="cb-remove-edge" class="cb-btn" type="button">Hapus Panah Keluar</button></div>
               <p id="cb-node-hint" class="cb-help">Klik bentuk untuk membaca contoh isinya.</p>
               <p id="cb-notice" class="cb-help" aria-live="polite">Klik bentuk untuk memilih, geser untuk memindahkan. Pilih bentuk asal, tekan Hubungkan, lalu klik bentuk tujuan.</p>
             </div>
           </section>
           <section class="lg:col-span-7 min-w-0 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-3"><strong class="text-blue-700 text-xs">💻 Preview Python Otomatis</strong><span class="text-xs font-bold text-blue-700 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">Python 3 · Dari Flowchart</span></div>
+            <div class="flex items-center justify-between gap-3"><strong class="inline-flex items-center gap-1 text-blue-700 text-xs"><x-icon name="laptop" class="h-4 w-4" /> Preview Python Otomatis</strong><span class="text-xs font-bold text-blue-700 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">Python 3 · Dari Flowchart</span></div>
             <div id="cb-original-code" style="display:none" aria-hidden="true"></div>
             <div id="cb-code-controls" class="hidden" aria-hidden="true"><button type="button" id="cb-guided"></button><button type="button" id="cb-example"></button></div>
             <div id="cb-code-panel">
-              <div class="cb-darkbar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>🔴 🟡 🟢 &nbsp; main.py — Kode dari Kunci Flowchart</span><span id="cb-code-status" style="font-size:11px;color:#86efac">Memeriksa...</span></div>
+              <div class="cb-darkbar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="inline-flex items-center gap-2"><x-icon name="terminal-lights" class="h-3 w-11" /> main.py — Kode dari Kunci Flowchart</span><span id="cb-code-status" style="font-size:11px;color:#86efac">Memeriksa...</span></div>
               <textarea id="cb-example-code" class="cb-code" name="questions[0][example_code]" maxlength="30000" readonly spellcheck="false" aria-label="Kode Python otomatis dari kunci flowchart"></textarea>
               <p id="cb-code-issues" class="cb-help" role="status" aria-live="polite">Kode mengikuti bentuk dan panah pada flowchart.</p>
               <section id="cb-run-panel" class="bg-[#0F172A] text-white border border-slate-800 rounded-2xl px-4 py-4 mt-3" aria-label="Uji kunci flowchart">
                 <div class="flex justify-between gap-2 items-center flex-wrap mb-3"><strong class="text-[11px] text-slate-300 tracking-wide">›_ OUTPUT KONSOL</strong><span id="cb-run-status" class="text-[11px] text-slate-400">Siap diuji</span></div>
-                <div class="flex gap-3 items-end flex-wrap mb-3"><label for="cb-run-input" class="flex-1 min-w-[175px] text-[11px] font-semibold text-slate-300">Input Pengujian<textarea id="cb-run-input" rows="2" spellcheck="false" class="block w-full mt-1.5 rounded-xl border border-slate-700 bg-slate-950 text-amber-300 px-3 py-2 font-mono text-sm resize-y focus:outline-none focus:border-blue-400" placeholder="Contoh: 8">{{ old('questions.0.sample_input', $question['sample_input'] ?? '8') }}</textarea></label><button type="button" id="cb-run-button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white text-xs font-extrabold">▶ Jalankan Program</button></div>
+                <div class="flex gap-3 items-end flex-wrap mb-3"><label for="cb-run-input" class="flex-1 min-w-[175px] text-[11px] font-semibold text-slate-300">Input Pengujian<textarea id="cb-run-input" rows="2" spellcheck="false" class="block w-full mt-1.5 rounded-xl border border-slate-700 bg-slate-950 text-amber-300 px-3 py-2 font-mono text-sm resize-y focus:outline-none focus:border-blue-400" placeholder="Contoh: 8">{{ old('questions.0.sample_input', $question['sample_input'] ?? '8') }}</textarea></label><button type="button" id="cb-run-button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white text-xs font-extrabold"><x-icon name="play" class="h-3 w-3" /> Jalankan Program</button></div>
                 <pre id="cb-run-output" class="bg-[#020617] rounded-xl border border-slate-800 p-3 min-h-[75px] text-xs text-slate-300 font-mono whitespace-pre-wrap break-words overflow-x-auto">Klik Jalankan Program untuk melihat hasil.</pre>
                 <p class="text-slate-400 mt-2 text-[11px]">Simulasi subset Python dasar, tidak menjalankan kode Python bebas atau perintah di server.</p>
               </section>
@@ -205,7 +205,7 @@
         <p class="text-xs text-slate-500">Evaluasi Saja otomatis membuat level baru (atau mempertahankan level saat diedit). Evaluasi dari materi mengikuti level materi. Draft tersimpan tetapi belum tampil di Peta Level.</p>
         @if($errors->any())<div role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700"><strong>Evaluasi belum tersimpan:</strong><ul class="list-disc pl-5 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if(session('success'))<div class="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{{ session('success') }} @if($evaluation?->status === 'published' && $evaluation?->learning_class_id)<a class="underline font-bold" href="{{ route('guru.peta-level', ['class_id' => $evaluation->learning_class_id]) }}">Buka Peta Level kelas ini</a>@endif</div>@endif
-        <div class="flex justify-end gap-2 flex-wrap"><a href="{{ route('guru.studio') }}" class="rounded-xl px-5 py-3 bg-slate-100 text-slate-700 text-sm font-bold">Kembali</a><button type="submit" class="rounded-xl px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold">💾 Simpan Evaluasi</button></div>
+        <div class="flex justify-end gap-2 flex-wrap"><a href="{{ route('guru.studio') }}" class="rounded-xl px-5 py-3 bg-slate-100 text-slate-700 text-sm font-bold">Kembali</a><button type="submit" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold"><x-icon name="save" class="h-4 w-4" /> Simpan Evaluasi</button></div>
       </section>
     </form>
   </div>
@@ -591,7 +591,12 @@
             currentProblems = result.problems;
             codeRanges = result.ranges;
             const valid = currentProblems.length === 0;
-            codeStatus.textContent = valid ? '✓ Alur siap disimpan' : `⚠ ${currentProblems.length} hal perlu diperiksa`;
+            window.setIconText(
+                codeStatus,
+                valid ? 'check' : 'warning',
+                valid ? 'Alur siap disimpan' : `${currentProblems.length} hal perlu diperiksa`,
+                'h-3 w-3 shrink-0'
+            );
             codeStatus.style.color = valid ? '#86efac' : '#fcd34d';
             issueField.textContent = valid
                 ? 'Kode dibuat otomatis mengikuti bentuk dan panah. Klik bentuk untuk melihat barisnya.'
@@ -996,24 +1001,24 @@
             if (currentProblems.length) {
                 runStatus.textContent='Alur belum siap';
                 runStatus.style.color='#fcd34d';
-                runOutput.textContent='⚠ Perbaiki flowchart terlebih dahulu:\n' +
+                runOutput.textContent='Perbaiki flowchart terlebih dahulu:\n' +
                     currentProblems.map((problem,i)=>`${i+1}. ${problem}`).join('\n');
                 return;
             }
             try {
                 const outcome=simulatePythonSubset(codeField.value,runInput.value);
                 runOutput.textContent='>>> Input: '+(runInput.value||'(kosong)')+'\n'+
-                    (outcome.output || '(Program selesai tanpa output)')+'\n\n✓ Simulasi selesai';
+                    (outcome.output || '(Program selesai tanpa output)')+'\n\nSimulasi selesai';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-emerald-300');
-                runStatus.textContent='✓ Simulasi berhasil';
+                window.setIconText(runStatus, 'check', 'Simulasi berhasil', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#86efac';
             } catch (error) {
-                runStatus.textContent='⚠ Tidak dapat disimulasikan';
+                window.setIconText(runStatus, 'warning', 'Tidak dapat disimulasikan', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#fda4af';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-rose-300');
-                runOutput.textContent='⚠ '+(error?.message||'Terjadi kesalahan saat simulasi.')+
+                runOutput.textContent=(error?.message||'Terjadi kesalahan saat simulasi.')+
                     '\n\nPeriksa input atau gunakan perintah Python dasar yang didukung.';
             }
         });

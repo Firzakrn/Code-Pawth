@@ -190,7 +190,7 @@
                                 <p class="text-[11px] text-slate-500">Kode: {{ $kelas->join_code }}</p>
                             </div>
                             @if($activeClass?->id === $kelas->id)
-                                <span class="font-extrabold text-blue-600">✓</span>
+                                <x-icon name="check" class="h-4 w-4 text-blue-600" />
                             @endif
                         </a>
                     @empty
@@ -204,7 +204,7 @@
             <div class="hidden md:flex items-center gap-2.5 self-end z-10">
                 <div
                     class="bg-white/95 px-3.5 py-2 rounded-2xl rounded-br-xs shadow-soft-card border border-blue-100 text-xs sm:text-sm font-bold text-slate-700">
-                    Ayo selesaikan semua levelnya! <span class="text-amber-400">★</span>
+                    Ayo selesaikan semua levelnya! <x-icon name="star-filled" class="inline-block h-4 w-4 text-amber-400" />
                 </div>
                 <img src="{{ asset('images/mascot_cheers.png') }}" alt="Maskot Penyemangat"
                     class="w-28 h-24 object-contain object-bottom drop-shadow-xs">
@@ -454,7 +454,7 @@
                     </div>
                     <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-2xs">
                         <span class="block text-[11px] text-slate-400 font-semibold">Bintang</span>
-                        <span id="drawer-stars" class="block text-base font-extrabold text-amber-400 mt-0.5">☆☆☆</span>
+                        <x-rating-stars id="drawer-stars" :value="0" :total="3" class="mt-0.5" />
                     </div>
                     <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-2xs">
                         <span class="block text-[11px] text-slate-400 font-semibold">Progres</span>
@@ -687,7 +687,10 @@
             ? '● Evaluasi Terbit'
             : '● Materi Terbit';
         badge.className = 'px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold';
-        if (studentMap && lvl.locked) { badge.textContent = '🔒 Level Terkunci'; badge.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold'; }
+        if (studentMap && lvl.locked) {
+            badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold';
+            window.setIconText(badge, 'lock', 'Level Terkunci');
+        }
         const topicsEl = document.getElementById('drawer-topics');
         topicsEl.replaceChildren();
         (lvl.topics || []).forEach((topic) => {
@@ -695,14 +698,14 @@
             li.className = 'flex items-start gap-2.5';
             const check = document.createElement('span');
             check.className = 'w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
-            check.textContent = '✓';
+            check.appendChild(window.createSvgIcon('check', 'h-3 w-3'));
             const txt = document.createElement('span');
             txt.textContent = topic; // Aman: materi berasal dari input Guru, bukan HTML mentah.
             li.append(check, txt);
             topicsEl.append(li);
         });
         document.getElementById('drawer-score').textContent = studentMap ? (lvl.score ?? '—') : '-';
-        document.getElementById('drawer-stars').textContent = '★'.repeat(lvl.stars || 0) + '☆'.repeat(3-(lvl.stars || 0));
+        window.renderRatingStars(document.getElementById('drawer-stars'), lvl.stars || 0);
         document.getElementById('drawer-progress-text').textContent = studentMap ? `${lvl.progress || 0}%` : '—';
         document.getElementById('drawer-cards-count').textContent = lvl.language;
         document.getElementById('drawer-progress-bar').style.width = studentMap ? `${lvl.progress || 0}%` : '100%';
@@ -713,8 +716,12 @@
         cta.href = lvl.url || '#';
         cta.setAttribute('aria-disabled', String(!lvl.url));
         cta.className = 'w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base py-3 px-6 rounded-2xl shadow-soft-blue transition-all';
-        document.getElementById('drawer-cta-text').textContent =
-            lvl.locked ? '🔒 Level terkunci' : (lvl.url ? (lvl.cta_label || `Lihat Level ${lvl.id}`) : 'Evaluasi belum tersedia');
+        const ctaText = document.getElementById('drawer-cta-text');
+        if (lvl.locked) {
+            window.setIconText(ctaText, 'lock', 'Level terkunci');
+        } else {
+            ctaText.textContent = lvl.url ? (lvl.cta_label || `Lihat Level ${lvl.id}`) : 'Evaluasi belum tersedia';
+        }
         cta.classList.toggle('pointer-events-none', !lvl.url);
         cta.classList.toggle('opacity-50', !lvl.url);
         cta.tabIndex = lvl.url ? 0 : -1;

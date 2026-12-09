@@ -58,7 +58,7 @@
             <section class="min-w-0 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <span
-                        class="rounded-full px-3 py-2 bg-blue-50 border border-blue-100 text-blue-700 font-extrabold text-xs">♧
+                        class="inline-flex items-center gap-1 rounded-full px-3 py-2 bg-blue-50 border border-blue-100 text-blue-700 font-extrabold text-xs"><x-icon name="flowchart" class="h-4 w-4" />
                         Alur Flowchart Guru</span>
                     <span class="text-xs text-slate-500">Diagram referensi</span>
                 </div>
@@ -89,7 +89,7 @@
                 <div class="rounded-2xl overflow-hidden bg-[#0f172a] border border-slate-800">
                     <div
                         class="bg-[#1e293b] px-4 py-3 flex flex-wrap justify-between items-center gap-2 text-slate-200 font-mono text-xs font-bold">
-                        <span>🔴 🟡 🟢 &nbsp; main.py</span><span
+                        <span class="inline-flex items-center gap-2"><x-icon name="terminal-lights" class="h-3 w-11" /> main.py</span><span
                             class="text-emerald-300">{{ $hasExample ? 'Kode dari materi guru' : 'Tulis kodemu' }}</span>
                     </div>
                     <textarea id="cg-code" @readonly($hasExample) spellcheck="false" maxlength="30000" aria-label="Kode Python"
@@ -109,7 +109,7 @@
                                 class="block w-full mt-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-amber-300 font-mono resize-y">{{ $coding['test_input'] ?? '' }}</textarea>
                         </label>
                         <button type="button" id="cg-run"
-                            class="bg-emerald-600 hover:bg-emerald-700 rounded-xl px-4 py-3 text-white text-xs font-extrabold">▶
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 rounded-xl px-4 py-3 text-white text-xs font-extrabold"><x-icon name="play" class="h-3 w-3" />
                             Jalankan Program</button>
                     </div>
                     <pre id="cg-output"
@@ -571,11 +571,11 @@
                         if (!$('cg-code').value.trim()) throw new Error('Isi kode Python terlebih dahulu.');
                         const outcome = simulatePythonSubset($('cg-code').value, $('cg-input').value);
                         $('cg-output').textContent = outcome.output || '(Program selesai tanpa output)';
-                        $('cg-run-status').textContent = '✓ Simulasi selesai';
+                        window.setIconText($('cg-run-status'), 'check', 'Simulasi selesai', 'h-3 w-3 shrink-0');
                         $('cg-practice-state').textContent = 'Sudah diuji';
                     } catch (error) {
-                        $('cg-output').textContent = '⚠ ' + (error.message || 'Simulasi gagal.');
-                        $('cg-run-status').textContent = 'Periksa kode atau input';
+                        $('cg-output').textContent = error.message || 'Simulasi gagal.';
+                        window.setIconText($('cg-run-status'), 'warning', 'Periksa kode atau input', 'h-3 w-3 shrink-0');
                         $('cg-practice-state').textContent = 'Uji belum berhasil';
                     }
                 });

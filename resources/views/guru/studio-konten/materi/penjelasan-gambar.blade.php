@@ -47,7 +47,7 @@
                 <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ $isEdit ? 'Edit' : 'Buat' }} <span class="text-blue-600">Penjelasan dengan Gambar</span></h1>
                 <p class="max-w-xl text-sm leading-7 text-slate-500">Tuliskan materi dan unggah gambar pendukung untuk tiap bagian. Guru mengedit di kiri, melihat hasil siswa secara langsung di kanan.</p>
                 @if($isEdit)
-                    <a target="_blank" rel="noopener" href="{{ route('materi.kelas.show', $material) }}" class="inline-flex rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100">Lihat Tampilan Siswa ↗</a>
+                    <a target="_blank" rel="noopener" href="{{ route('materi.kelas.show', $material) }}" class="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100">Lihat Tampilan Siswa <x-icon name="external-link" class="h-3.5 w-3.5" /></a>
                 @endif
             </div>
             <img src="{{ asset('images/mascot_dashboard.png') }}" alt="Maskot CodePawth" class="relative z-10 h-32 w-36 object-contain sm:h-40 sm:w-44" onerror="this.style.display='none'">
@@ -178,7 +178,7 @@
                     <div><h2 class="text-lg font-extrabold text-slate-900">Pengaturan Publikasi</h2><p class="text-xs text-slate-500">Simpan sebagai Draft atau langsung terbitkan ke kelas.</p></div></div>
                     <label for="pg-status" class="mb-1.5 block text-xs font-extrabold text-slate-700">Status Materi</label>
                     <select id="pg-status" name="status" class="pg-input"><option value="draft" @selected(old('status', $material?->status ?? 'draft') === 'draft')>Simpan sebagai Draft</option><option value="published" @selected(old('status', $material?->status ?? 'draft') === 'published')>Terbitkan</option></select>
-                    <div class="mt-6 flex flex-wrap justify-end gap-3"><a href="{{ route('guru.studio') }}" class="rounded-xl bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-200">Kembali</a><button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-200/60 transition hover:bg-blue-700">✓ Simpan Materi</button></div>
+                    <div class="mt-6 flex flex-wrap justify-end gap-3"><a href="{{ route('guru.studio') }}" class="rounded-xl bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-200">Kembali</a><button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-200/60 transition hover:bg-blue-700"><x-icon name="check" class="h-4 w-4" /> Simpan Materi</button></div>
                 </section>
             </div>
 

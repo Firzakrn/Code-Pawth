@@ -121,7 +121,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
             <p id="quiz-submit-hint" class="text-xs text-slate-500">Jawab semua soal objektif. Uraian boleh kosong.</p>
-            <button id="quiz-submit" type="button" disabled class="rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed">✓ Periksa Jawaban</button>
+            <button id="quiz-submit" type="button" disabled class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed"><x-icon name="check" class="h-4 w-4" /> Periksa Jawaban</button>
         </div>
     </section>
     <aside class="rounded-3xl border-2 border-white bg-white/95 p-5 sm:p-6 shadow-soft-card flex flex-col items-center text-center gap-4">
@@ -143,7 +143,7 @@
 <div id="quiz-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="quiz-result-title">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 max-h-[90vh] overflow-y-auto">
         <img id="quiz-result-mascot" src="{{ asset('images/mascot_happy.png') }}" alt="" class="w-24 h-24 mx-auto object-contain">
-        <div id="quiz-stars" class="text-3xl text-amber-400" aria-label="Bintang"></div>
+        <x-rating-stars id="quiz-stars" :value="0" :total="3" class="justify-center" />
         <h3 id="quiz-result-title" class="text-xl font-extrabold text-slate-900"></h3>
         <div id="quiz-result-score" class="text-4xl font-extrabold text-blue-600"></div>
         <p id="quiz-result-desc" class="text-sm text-slate-600 whitespace-pre-line"></p>
@@ -210,13 +210,24 @@
                 b.setAttribute('aria-pressed',String(a.includes(key)));
                 if(finished && q.keys.includes(key)) b.classList.add('is-correct');
                 if(finished && a.includes(key) && !q.keys.includes(key)) b.classList.add('is-wrong');
-                const letter=document.createElement('span'); letter.className='quiz-letter'; letter.textContent=q.type==='true_false'?(i===0?'✓':'✕'):'ABCD'[i];
+                const letter=document.createElement('span'); letter.className='quiz-letter';
+                if(q.type==='true_false') letter.appendChild(window.createSvgIcon(i===0?'check':'x','h-3 w-3'));
+                else letter.textContent='ABCD'[i];
                 const value=document.createElement('span'); value.className='font-bold text-sm whitespace-pre-wrap'; value.textContent=v;
                 b.append(letter,value); b.onclick=()=>{answers[index]=q.type==='multiple_choice'?(a.includes(key)?a.filter(x=>x!==key):[...a,key]):[key];render();}; box.append(b);
             });
             $('quiz-prev').disabled=index===0; $('quiz-next').disabled=index===questions.length-1;
             const review=$('quiz-review'); review.classList.toggle('hidden',!finished);
-            if(finished) review.textContent=q.type==='essay'?(answered(index)?'Uraian terisi: 50% bobot (poin partisipasi).':'Uraian kosong: 0 poin.'):(same(q,a)?'✓ Jawaban benar!':'Jawaban belum tepat.')+(q.explanation?'\n'+q.explanation:'');
+            if(finished) {
+                if(q.type==='essay') {
+                    review.textContent=answered(index)?'Uraian terisi: 50% bobot (poin partisipasi).':'Uraian kosong: 0 poin.';
+                } else if(same(q,a)) {
+                    window.setIconText(review,'check','Jawaban benar!');
+                    if(q.explanation) review.append(document.createTextNode('\n'+q.explanation));
+                } else {
+                    review.textContent='Jawaban belum tepat.'+(q.explanation?'\n'+q.explanation:'');
+                }
+            }
             progress();
         }
         function tick() {
@@ -238,7 +249,7 @@
             }
             $('quiz-score').textContent=score;
             const passed=savedClass?savedClass.passed:score>=pass, stars=!passed?(score>=50?1:0):savedClass?savedClass.stars:(score===100?3:2);
-            $('quiz-stars').textContent=pending?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
+            window.renderRatingStars($('quiz-stars'), pending ? null : stars);
             $('quiz-result-title').textContent=pending?'Menunggu Koreksi Uraian':passed?'Selamat, Kamu Lulus!':timeout?'Waktu Habis!':'Upss, Kamu Belum Lulus!';
             $('quiz-result-score').textContent=score===null?'Menunggu nilai':`${score} / 100${pending?'*':''}`;
             $('quiz-result-desc').textContent=`Jawaban objektif benar: ${correct} / ${objective}.`+(pending?`\n*Skor sementara; ${pending} uraian belum dinilai.`:`\nSyarat lulus: ${pass}.`);

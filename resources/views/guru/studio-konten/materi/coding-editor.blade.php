@@ -49,8 +49,8 @@
 
             <div class="flex items-center gap-2 flex-wrap">
 
-                <span class="bg-white border border-blue-100 px-3 py-2 rounded-full text-xs font-bold text-blue-700">
-                    👩‍🏫 Mode Guru
+                <span class="inline-flex items-center gap-1.5 bg-white border border-blue-100 px-3 py-2 rounded-full text-xs font-bold text-blue-700">
+                    <x-icon name="teacher" class="h-4 w-4" /> Mode Guru
                 </span>
 
             </div>
@@ -110,7 +110,7 @@
 
             <div class="flex items-center gap-3">
 
-                <span class="bg-amber-50 rounded-xl p-2 text-xl">⭐</span>
+                <span class="bg-amber-50 rounded-xl p-2"><x-icon name="star-filled" class="h-5 w-5 text-amber-400" /></span>
 
                 <div>
                     <strong class="text-slate-900 text-lg">
@@ -127,7 +127,7 @@
 
             <div class="flex items-center gap-3 flex-1 min-w-[190px]">
 
-                <span class="bg-blue-50 rounded-xl p-2 text-lg">⌨️</span>
+                <span class="bg-blue-50 rounded-xl p-2"><x-icon name="keyboard" class="h-5 w-5 text-blue-600" /></span>
 
                 <div>
                     <strong id="tc-active-label"
@@ -170,7 +170,7 @@
                 <div class="flex items-center justify-between gap-2">
 
                     <strong class="inline-flex items-center px-3 py-2 bg-blue-50 border border-blue-100 rounded-full text-xs text-blue-700">
-                        ♧ Alur Flowchart Kamu
+                        <x-icon name="flowchart" class="mr-1 inline-block h-4 w-4" /> Alur Flowchart Kamu
                     </strong>
 
                     <span class="text-[11px] text-slate-400">
@@ -181,8 +181,8 @@
 
                 {{-- TAMBAHAN MODE FLOWCHART: desain asli tetap ada --}}
                 <div class="cb-controls" id="cb-flow-controls" style="display:none" hidden>
-                    <button type="button" id="cb-flow-preview" class="cb-btn" aria-pressed="false">👁 Flowchart Terpandu</button>
-                    <button type="button" id="cb-flow-builder" class="cb-btn" aria-pressed="true">🧩 Susun Flowchart</button>
+                    <button type="button" id="cb-flow-preview" class="cb-btn inline-flex items-center gap-1" aria-pressed="false"><x-icon name="eye" class="h-4 w-4" /> Flowchart Terpandu</button>
+                    <button type="button" id="cb-flow-builder" class="cb-btn inline-flex items-center gap-1" aria-pressed="true"><x-icon name="puzzle" class="h-4 w-4" /> Susun Flowchart</button>
                 </div>
 
                 {{-- FLOWCHART INTERAKTIF --}}
@@ -334,7 +334,7 @@
                             <option value="True">True</option>
                             <option value="False">False</option>
                         </select>
-                        <button type="button" id="cb-link" class="cb-btn cb-primary">↗ Hubungkan</button>
+                        <button type="button" id="cb-link" class="cb-btn cb-primary inline-flex items-center gap-1"><x-icon name="flowchart" class="h-4 w-4" /> Hubungkan</button>
                         <button type="button" id="cb-remove-edge" class="cb-btn">Hapus Panah Keluar</button>
                     </div>
                     <p id="cb-node-hint" class="cb-help">Klik bentuk untuk melihat contoh isi yang dapat diubah menjadi Python.</p>
@@ -388,7 +388,7 @@
                 <div class="flex items-center justify-between">
 
                     <strong class="text-xs text-blue-700">
-                        💻 Preview Python Otomatis
+                        <x-icon name="laptop" class="mr-1 inline-block h-4 w-4" /> Preview Python Otomatis
                     </strong>
 
                     <span class="text-xs bg-blue-50 border border-blue-100 rounded-full px-3 py-1 text-blue-700 font-bold">
@@ -399,8 +399,8 @@
 
                 {{-- TAMBAHAN MODE KODE: tampilan main.py lama dipertahankan --}}
                 <div class="cb-controls" id="cb-code-controls" style="display:none" hidden>
-                    <button type="button" id="cb-guided" class="cb-btn" aria-pressed="false">⌨️ Editor Terpandu</button>
-                    <button type="button" id="cb-example" class="cb-btn" aria-pressed="true">📝 Kode Python Otomatis</button>
+                    <button type="button" id="cb-guided" class="cb-btn inline-flex items-center gap-1" aria-pressed="false"><x-icon name="keyboard" class="h-4 w-4" /> Editor Terpandu</button>
+                    <button type="button" id="cb-example" class="cb-btn inline-flex items-center gap-1" aria-pressed="true"><x-icon name="document" class="h-4 w-4" /> Kode Python Otomatis</button>
                 </div>
 
                 {{-- MAIN.PY --}}
@@ -540,7 +540,7 @@
                 {{-- EDITOR KODE BEBAS GURU: tidak menghapus editor 4 langkah asli --}}
                 <div id="cb-code-panel">
                     <div class="cb-darkbar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                        <span>🔴 🟡 🟢 &nbsp; main.py — Kode Python Otomatis</span>
+                        <span class="inline-flex items-center gap-2"><x-icon name="terminal-lights" class="h-3 w-11" /> main.py — Kode Python Otomatis</span>
                         <span id="cb-code-status" style="font-size:11px;color:#86efac">Memeriksa alur...</span>
                     </div>
                     <textarea id="cb-example-code" class="cb-code" form="tc-form"
@@ -564,7 +564,7 @@
                             </label>
                             <button type="button" id="cb-run-button"
                                 class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 text-xs font-extrabold transition-colors">
-                                ▶ Jalankan Program
+                                <x-icon name="play" class="h-3 w-3" /> Jalankan Program
                             </button>
                         </div>
                         <pre id="cb-run-output" class="bg-[#020617] rounded-xl border border-slate-800 p-3 min-h-[75px] text-xs text-slate-300 font-mono whitespace-pre-wrap break-words overflow-x-auto" aria-live="polite">Klik Jalankan Program untuk melihat hasil.</pre>
@@ -618,12 +618,12 @@
 
                         <button type="button" id="tc-run"
                                 class="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-extrabold">
-                            ▶ Jalankan Kode
+                            <x-icon name="play" class="h-3 w-3" /> Jalankan Kode
                         </button>
 
                         <button type="button" id="tc-check"
                                 class="rounded-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs font-extrabold">
-                            ✓ Periksa & Lanjut
+                            <x-icon name="check" class="h-4 w-4" /> Periksa & Lanjut
                         </button>
 
                     </div>
@@ -953,7 +953,7 @@
 
             <button type="submit"
                     class="rounded-xl bg-blue-600 px-5 py-3 text-white text-xs font-extrabold">
-                <span id="tc-save-label">💾 Simpan Materi</span>
+                <span id="tc-save-label" class="inline-flex items-center gap-2"><x-icon name="save" class="h-4 w-4" /> Simpan Materi</span>
             </button>
         </div>
     </form>
@@ -1545,7 +1545,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const refreshSave = () => {
         const combined = form.querySelector('[name="content_mode"]:checked')?.value === 'material_evaluation';
         byId('tc-class').required = combined || byId('tc-status').value === 'published';
-        byId('tc-save-label').textContent = combined ? 'Simpan & Lanjut ke Evaluasi →' : '💾 Simpan Materi';
+        if (combined) {
+            byId('tc-save-label').textContent = 'Simpan & Lanjut ke Evaluasi →';
+        } else {
+            window.setIconText(byId('tc-save-label'), 'save', 'Simpan Materi');
+        }
     };
     byId('tc-status').addEventListener('change', refreshSave);
     form.querySelectorAll('[name="content_mode"]').forEach(r => r.addEventListener('change', refreshSave));
@@ -1893,7 +1897,12 @@ document.addEventListener('DOMContentLoaded', () => {
             currentProblems = result.problems;
             codeRanges = result.ranges;
             const valid = currentProblems.length === 0;
-            codeStatus.textContent = valid ? '✓ Alur siap disimpan' : `⚠ ${currentProblems.length} hal perlu diperiksa`;
+            window.setIconText(
+                codeStatus,
+                valid ? 'check' : 'warning',
+                valid ? 'Alur siap disimpan' : `${currentProblems.length} hal perlu diperiksa`,
+                'h-3 w-3 shrink-0'
+            );
             codeStatus.style.color = valid ? '#86efac' : '#fcd34d';
             issueField.textContent = valid
                 ? 'Kode dibuat otomatis mengikuti bentuk dan panah. Klik bentuk untuk melihat barisnya.'
@@ -2298,24 +2307,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentProblems.length) {
                 runStatus.textContent='Alur belum siap';
                 runStatus.style.color='#fcd34d';
-                runOutput.textContent='⚠ Perbaiki flowchart terlebih dahulu:\n' +
+                runOutput.textContent='Perbaiki flowchart terlebih dahulu:\n' +
                     currentProblems.map((problem,i)=>`${i+1}. ${problem}`).join('\n');
                 return;
             }
             try {
                 const outcome=simulatePythonSubset(codeField.value,runInput.value);
                 runOutput.textContent='>>> Input: '+(runInput.value||'(kosong)')+'\n'+
-                    (outcome.output || '(Program selesai tanpa output)')+'\n\n✓ Simulasi selesai';
+                    (outcome.output || '(Program selesai tanpa output)')+'\n\nSimulasi selesai';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-emerald-300');
-                runStatus.textContent='✓ Simulasi berhasil';
+                window.setIconText(runStatus, 'check', 'Simulasi berhasil', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#86efac';
             } catch (error) {
-                runStatus.textContent='⚠ Tidak dapat disimulasikan';
+                window.setIconText(runStatus, 'warning', 'Tidak dapat disimulasikan', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#fda4af';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-rose-300');
-                runOutput.textContent='⚠ '+(error?.message||'Terjadi kesalahan saat simulasi.')+
+                runOutput.textContent=(error?.message||'Terjadi kesalahan saat simulasi.')+
                     '\n\nPeriksa input atau gunakan perintah Python dasar yang didukung.';
             }
         });

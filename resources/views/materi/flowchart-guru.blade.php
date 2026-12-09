@@ -133,20 +133,20 @@
                     <g id="cb-edges"></g><g id="cb-nodes"></g>
                 </svg>
                 <div class="cb-row"><label for="cb-label" class="text-xs font-bold text-slate-700">Teks bentuk:</label><input id="cb-label" maxlength="500" type="text" class="cb-input" placeholder="Pilih bentuk untuk mengedit"><button id="cb-delete" type="button" class="cb-btn">Hapus Bentuk</button></div>
-                <div class="cb-row"><select id="cb-edge-label" class="cb-select" aria-label="Label panah"><option value="">Panah biasa</option><option value="Ya">Ya</option><option value="Tidak">Tidak</option><option value="True">True</option><option value="False">False</option></select><button id="cb-link" class="cb-btn cb-primary" type="button">↗ Hubungkan</button><button id="cb-remove-edge" class="cb-btn" type="button">Hapus Panah Keluar</button></div>
+                <div class="cb-row"><select id="cb-edge-label" class="cb-select" aria-label="Label panah"><option value="">Panah biasa</option><option value="Ya">Ya</option><option value="Tidak">Tidak</option><option value="True">True</option><option value="False">False</option></select><button id="cb-link" class="cb-btn cb-primary inline-flex items-center gap-1" type="button"><x-icon name="flowchart" class="h-4 w-4" /> Hubungkan</button><button id="cb-remove-edge" class="cb-btn" type="button">Hapus Panah Keluar</button></div>
                 <p id="cb-node-hint" class="cb-help"></p><p id="cb-notice" class="cb-help" aria-live="polite">Klik bentuk asal, tekan Hubungkan, lalu pilih bentuk tujuan.</p>
             </div>
         </section>
         <section class="bg-white/95 border-2 border-white rounded-3xl shadow-soft-card p-4 sm:p-5">
             <div class="border-b border-slate-100 pb-3"><h3 class="text-base font-extrabold text-slate-900">&lt;/&gt; Preview Python</h3><p class="text-xs text-slate-500 mt-1">Kode dibuat dari diagram yang kamu susun, bukan kunci guru.</p></div>
             <div id="cb-code-panel">
-                <div class="cb-darkbar flex flex-wrap items-center justify-between gap-2"><span>🔴 🟡 🟢 main.py</span><span id="cb-code-status" class="text-[11px] text-emerald-300"></span></div>
+                <div class="cb-darkbar flex flex-wrap items-center justify-between gap-2"><span class="inline-flex items-center gap-2"><x-icon name="terminal-lights" class="h-3 w-11" /> main.py</span><span id="cb-code-status" class="text-[11px] text-emerald-300"></span></div>
                 <textarea id="cb-example-code" class="cb-code" readonly spellcheck="false" aria-label="Kode Python dari jawaban siswa"></textarea>
                 <p id="cb-code-issues" class="cb-help" role="status"></p>
             </div>
             <section id="cb-run-panel" class="bg-[#0F172A] text-white border border-slate-800 rounded-2xl px-4 py-4" aria-label="Uji program">
                 <div class="flex justify-between gap-2 items-center flex-wrap mb-3"><strong class="text-[11px] text-slate-300 tracking-wide">›_ OUTPUT KONSOL</strong><span id="cb-run-status" class="text-[11px] text-slate-400">Siap diuji</span></div>
-                <div class="flex gap-3 items-end flex-wrap mb-3"><label for="cb-run-input" class="flex-1 min-w-[130px] text-[11px] font-semibold text-slate-300">Input Pengujian<textarea id="cb-run-input" rows="2" maxlength="2000" spellcheck="false" class="block w-full mt-1.5 rounded-xl border border-slate-700 bg-slate-950 text-amber-300 px-3 py-2 font-mono text-sm resize-y focus:outline-none focus:border-blue-400" placeholder="Satu nilai per baris">{{ $flowQuestion['sample_input'] }}</textarea></label><button type="button" id="cb-run-button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white text-xs font-extrabold">▶ Jalankan Program</button></div>
+                <div class="flex gap-3 items-end flex-wrap mb-3"><label for="cb-run-input" class="flex-1 min-w-[130px] text-[11px] font-semibold text-slate-300">Input Pengujian<textarea id="cb-run-input" rows="2" maxlength="2000" spellcheck="false" class="block w-full mt-1.5 rounded-xl border border-slate-700 bg-slate-950 text-amber-300 px-3 py-2 font-mono text-sm resize-y focus:outline-none focus:border-blue-400" placeholder="Satu nilai per baris">{{ $flowQuestion['sample_input'] }}</textarea></label><button type="button" id="cb-run-button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white text-xs font-extrabold"><x-icon name="play" class="h-3 w-3" /> Jalankan Program</button></div>
                 <pre id="cb-run-output" class="bg-[#020617] rounded-xl border border-slate-800 p-3 min-h-[75px] text-xs text-slate-300 font-mono whitespace-pre-wrap break-words overflow-x-auto">Klik Jalankan Program untuk melihat hasil.</pre>
                 <p class="text-slate-400 mt-2 text-[11px]">Simulasi Python dasar, bukan interpreter Python lengkap.</p>
             </section>
@@ -158,13 +158,13 @@
     </div>
     <section class="rounded-3xl bg-white/95 border-2 border-white shadow-soft-card p-4 sm:p-5 space-y-3">
         <div id="flow-result" hidden class="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm font-bold whitespace-pre-wrap" role="status"></div>
-        <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-slate-500 flex-1">Diagram siswa diperiksa menggunakan acuan Guru. Solusi alternatif menunggu koreksi Guru.</p><a href="{{ $evaluationReturnUrl }}" class="rounded-full border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Kembali</a><button id="flow-check" type="button" class="rounded-full bg-blue-600 hover:bg-blue-700 px-6 py-3 text-white text-sm font-extrabold disabled:opacity-50">✓ Periksa Jawaban</button></div>
+        <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-slate-500 flex-1">Diagram siswa diperiksa menggunakan acuan Guru. Solusi alternatif menunggu koreksi Guru.</p><a href="{{ $evaluationReturnUrl }}" class="rounded-full border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Kembali</a><button id="flow-check" type="button" class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 px-6 py-3 text-white text-sm font-extrabold disabled:opacity-50"><x-icon name="check" class="h-4 w-4" /> Periksa Jawaban</button></div>
     </section>
 </div>
 <div id="flow-result-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="flow-result-title">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 max-h-[90vh] overflow-y-auto">
         <img id="flow-result-mascot" src="{{ asset('images/mascot_happy.png') }}" alt="" class="w-24 h-24 mx-auto object-contain">
-        <div id="flow-result-stars" class="text-3xl text-amber-400"></div>
+        <x-rating-stars id="flow-result-stars" :value="0" :total="3" class="justify-center" />
         <h3 id="flow-result-title" class="text-xl font-extrabold text-slate-900"></h3>
         <div id="flow-result-score" class="text-4xl font-extrabold text-blue-600"></div>
         <p id="flow-result-description" class="text-sm text-slate-600"></p>
@@ -435,7 +435,12 @@
             currentProblems = result.problems;
             codeRanges = result.ranges;
             const valid = currentProblems.length === 0;
-            codeStatus.textContent = valid ? '✓ Alur siap diuji' : `⚠ ${currentProblems.length} hal perlu diperiksa`;
+            window.setIconText(
+                codeStatus,
+                valid ? 'check' : 'warning',
+                valid ? 'Alur siap diuji' : `${currentProblems.length} hal perlu diperiksa`,
+                'h-3 w-3 shrink-0'
+            );
             codeStatus.style.color = valid ? '#86efac' : '#fcd34d';
             issueField.textContent = valid
                 ? 'Kode dibuat otomatis mengikuti bentuk dan panah. Klik bentuk untuk melihat barisnya.'
@@ -818,24 +823,24 @@
             if (currentProblems.length) {
                 runStatus.textContent='Alur belum siap';
                 runStatus.style.color='#fcd34d';
-                runOutput.textContent='⚠ Perbaiki flowchart terlebih dahulu:\n' +
+                runOutput.textContent='Perbaiki flowchart terlebih dahulu:\n' +
                     currentProblems.map((problem,i)=>`${i+1}. ${problem}`).join('\n');
                 return;
             }
             try {
                 const outcome=simulatePythonSubset(codeField.value,runInput.value);
                 runOutput.textContent='>>> Input: '+(runInput.value||'(kosong)')+'\n'+
-                    (outcome.output || '(Program selesai tanpa output)')+'\n\n✓ Simulasi selesai';
+                    (outcome.output || '(Program selesai tanpa output)')+'\n\nSimulasi selesai';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-emerald-300');
-                runStatus.textContent='✓ Simulasi berhasil';
+                window.setIconText(runStatus, 'check', 'Simulasi berhasil', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#86efac';
             } catch (error) {
-                runStatus.textContent='⚠ Tidak dapat disimulasikan';
+                window.setIconText(runStatus, 'warning', 'Tidak dapat disimulasikan', 'h-3 w-3 shrink-0');
                 runStatus.style.color='#fda4af';
                 runOutput.classList.remove('text-slate-300');
                 runOutput.classList.add('text-rose-300');
-                runOutput.textContent='⚠ '+(error?.message||'Terjadi kesalahan saat simulasi.')+
+                runOutput.textContent=(error?.message||'Terjadi kesalahan saat simulasi.')+
                     '\n\nPeriksa input atau gunakan perintah Python dasar yang didukung.';
             }
         });
@@ -859,7 +864,7 @@
         function openFlowResult(result, preview = false){
             const modal=byId('flow-result-modal'), stars=result.passed?Number(result.stars || 0):(result.score>=50?1:0);
             byId('flow-result-mascot').src=result.passed ? @json(asset('images/mascot_happy.png')) : @json(asset('images/mascot_what.png'));
-            byId('flow-result-stars').textContent=result.pending?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
+            window.renderRatingStars(byId('flow-result-stars'), result.pending ? null : stars);
             byId('flow-result-title').textContent=result.pending?'Menunggu Koreksi Guru':result.passed?'Selamat, Kamu Lulus!':'Upss, Kamu Belum Lulus!';
             byId('flow-result-score').textContent=result.pending?'—':`${result.score} / 100`;
             byId('flow-result-description').textContent=preview?'Pratinjau guru — nilai tidak disimpan.':result.pending?'Diagram tersimpan. Guru akan memeriksa jawabanmu.':`Nilai ${result.score}/100 tersimpan.`+(result.passed && result.completed && !window.MATERI_CTX.publicLearning?` Level tuntas — ${stars} bintang!`:'');

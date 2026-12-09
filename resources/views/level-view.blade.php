@@ -241,7 +241,7 @@
                     class="w-10 h-10 rounded-xl bg-blue-100
                            flex items-center justify-center
                            text-xl shrink-0">
-                    👩‍🏫
+                    <x-icon name="teacher" class="h-5 w-5 text-blue-600" />
                 </div>
 
                 <div class="flex-1">
@@ -385,7 +385,7 @@
             <div class="hidden md:flex items-center gap-2.5 self-end z-10">
                 <div
                     class="bg-white/95 px-3.5 py-2 rounded-2xl rounded-br-xs shadow-soft-card border border-blue-100 text-xs sm:text-sm font-bold text-slate-700">
-                    Ayo selesaikan semua levelnya! <span class="text-amber-400">★</span>
+                    Ayo selesaikan semua levelnya! <x-icon name="star-filled" class="inline-block h-4 w-4 text-amber-400" />
                 </div>
                 <img src="{{ asset('images/mascot_cheers.png') }}" alt="Maskot Penyemangat"
                     class="w-28 h-24 object-contain object-bottom drop-shadow-xs">
@@ -619,7 +619,7 @@
                     </div>
                     <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-2xs">
                         <span class="block text-[11px] text-slate-400 font-semibold">Bintang</span>
-                        <span id="drawer-stars" class="block text-base font-extrabold text-amber-400 mt-0.5">☆☆☆</span>
+                        <x-rating-stars id="drawer-stars" :value="0" :total="3" class="mt-0.5" />
                     </div>
                     <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-2xs">
                         <span class="block text-[11px] text-slate-400 font-semibold">Progres</span>
@@ -1239,27 +1239,26 @@
 
             const statusBadge = document.getElementById('drawer-status-badge');
             if (lvl.status === 'done') {
-                statusBadge.textContent = '✓ Selesai';
-                statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold';
+                statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold';
+                window.setIconText(statusBadge, 'check', 'Selesai');
             } else if (lvl.status === 'active') {
                 statusBadge.textContent = '● Siap Dikerjakan';
                 statusBadge.className = 'px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold';
             } else {
-                statusBadge.textContent = '🔒 Terkunci';
-                statusBadge.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold';
+                statusBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold';
+                window.setIconText(statusBadge, 'lock', 'Terkunci');
             }
 
             const topicsList = document.getElementById('drawer-topics');
             topicsList.innerHTML = (lvl.topics || []).map(t => `
             <li class="flex items-start gap-2.5">
-                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#icon-check"></use></svg></span>
                 <span>${t}</span>
             </li>
         `).join('');
 
             document.getElementById('drawer-score').textContent = lvl.score > 0 ? `${lvl.score}` : '-';
-            document.getElementById('drawer-stars').textContent = '★'.repeat(lvl.stars || 0) + '☆'.repeat(3 - (lvl.stars ||
-                0));
+            window.renderRatingStars(document.getElementById('drawer-stars'), lvl.stars || 0);
             document.getElementById('drawer-progress-text').textContent = `${lvl.progress || 0}%`;
             document.getElementById('drawer-cards-count').textContent = lvl.cardsDone || '-';
             document.getElementById('drawer-progress-bar').style.width = `${lvl.progress || 0}%`;

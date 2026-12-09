@@ -146,7 +146,7 @@
                 <div id="quiz-existing-level" class="hidden"><label for="quiz-existing-select" class="block text-sm font-bold text-slate-700 mb-2">Pilih Level dalam Kelas</label><select name="learning_level_id" id="quiz-existing-select" class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-slate-800"><option value="">Pilih level</option>@foreach($teacherLevelOptions as $existing)<option value="{{ $existing->id }}" data-class-id="{{ $existing->learning_class_id }}" @selected((string)$levelId === (string)$existing->id)>Level {{ $existing->position }} — {{ $existing->title }}</option>@endforeach</select></div>
                 <p class="text-xs text-slate-500">Untuk Evaluasi + Materi, simpan sebagai Draft dahulu jika materi pendamping belum diterbitkan.</p>
                 <div id="quiz-error" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-bold" role="alert"></div>
-                <div class="flex items-center justify-end flex-wrap gap-3 pt-2"><a href="{{ route('guru.studio') }}" class="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 text-sm font-bold">Kembali</a><button type="submit" class="rounded-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-sm font-extrabold shadow-lg shadow-blue-200">✓ Simpan Quiz</button></div>
+                <div class="flex items-center justify-end flex-wrap gap-3 pt-2"><a href="{{ route('guru.studio') }}" class="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 text-sm font-bold">Kembali</a><button type="submit" class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-sm font-extrabold shadow-lg shadow-blue-200"><x-icon name="save" class="h-4 w-4" /> Simpan Quiz</button></div>
             </section>
         </form>
     </div>
@@ -269,7 +269,11 @@
                 btn.className = `min-h-16 rounded-2xl border-2 px-3 py-3 text-left flex items-start gap-3 transition-all ${selected ? 'border-blue-600 bg-blue-100' : 'border-blue-100 bg-[#f7faff] hover:border-blue-400'}`;
                 const tag = document.createElement('span');
                 tag.className = 'w-8 h-8 shrink-0 bg-blue-600 rounded-xl text-white font-extrabold flex items-center justify-center text-sm';
-                tag.textContent = q.type === 'true_false' ? (i === 0 ? '✓' : '✕') : answerLetters[i];
+                if (q.type === 'true_false') {
+                    tag.appendChild(window.createSvgIcon(i === 0 ? 'check' : 'x', 'h-3 w-3'));
+                } else {
+                    tag.textContent = answerLetters[i];
+                }
                 const text = document.createElement('span');
                 text.className = 'font-semibold text-slate-800 text-sm break-words pt-1';
                 text.textContent = value || `Pilihan ${answerLetters[i]}`;

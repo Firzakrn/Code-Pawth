@@ -40,7 +40,7 @@
     <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-7 space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <a href="{{ route('guru.studio') }}" class="inline-flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800">← Studio Konten</a>
-            <span class="px-4 py-2 rounded-full bg-white border border-blue-100 text-xs font-bold text-blue-600">🧩 Template Evaluasi Guru</span>
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-blue-100 text-xs font-bold text-blue-600"><x-icon name="puzzle" class="h-4 w-4" /> Template Evaluasi Guru</span>
         </div>
 
         <header class="bg-white/95 border border-white rounded-3xl p-6 sm:p-9 shadow-soft-card flex items-center gap-5">
@@ -213,7 +213,7 @@
                 <p id="eval-form-note" class="text-xs text-slate-500">Kalau ingin membuat evaluasi terlebih dahulu lalu menambahkan materi, simpan sebagai Draft.</p>
                 <div class="flex flex-wrap justify-end items-center gap-3 pt-3">
                     <a href="{{ route('guru.studio') }}" class="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 text-sm font-bold">Kembali</a>
-                    <button type="submit" class="rounded-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-sm font-extrabold shadow-lg shadow-blue-200">✓ Simpan Evaluasi</button>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-sm font-extrabold shadow-lg shadow-blue-200"><x-icon name="save" class="h-4 w-4" /> Simpan Evaluasi</button>
                 </div>
             </section>
         </form>

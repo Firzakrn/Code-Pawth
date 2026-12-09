@@ -218,7 +218,7 @@
         {{-- KOLOM KIRI: MATERI YANG DIBUAT GURU --}}
         <section class="ag-main-box lg:col-span-8 min-w-0 bg-white/95 rounded-3xl rounded-tl-xl border-2 border-white shadow-sm p-4 sm:p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3 px-1">
-                <span class="inline-flex items-center gap-2 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full">📖 {{ $articleTypeLabel }}</span>
+                <span class="inline-flex items-center gap-2 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full"><x-icon name="book-open" class="h-4 w-4" /> {{ $articleTypeLabel }}</span>
                 <span class="text-xs font-semibold text-slate-400">{{ $articleCurrentLevel ? 'Level ' . $articleCurrentLevel->position : 'Materi Guru' }}</span>
             </div>
 
@@ -264,7 +264,7 @@
 
         {{-- KOLOM KANAN: TAHAP LANJUTAN, SAMA SEPERTI FLASHCARD --}}
         <aside class="ag-lesson-side lg:col-span-4 bg-white/95 rounded-3xl border-2 border-white shadow-sm p-5 sm:p-6 flex flex-col items-center justify-between gap-3 text-center min-h-[390px]">
-            <span id="ag-side-status" class="self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-100 text-slate-500 text-xs font-bold">🔒 Tahap Berikutnya Terkunci</span>
+            <span id="ag-side-status" class="self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-100 text-slate-500 text-xs font-bold"><x-icon name="lock" class="h-3.5 w-3.5" /> Tahap Berikutnya Terkunci</span>
             <div class="flex flex-col items-center gap-3 my-auto">
                 <div class="w-36 h-36 sm:w-40 sm:h-40 bg-blue-50 border border-blue-100 rounded-full flex items-center justify-center">
                     <img id="ag-side-mascot" src="{{ asset('images/mascot_dashboard.png') }}" alt="Maskot CodePawth" class="w-32 h-32 sm:w-36 sm:h-36 object-contain">
@@ -272,7 +272,7 @@
                 <h2 id="ag-side-title" class="text-xl font-extrabold text-slate-900 leading-snug">Siap untuk tahap berikutnya?</h2>
                 @if($articleHasEvaluationStep)
                     <div id="ag-evaluation-kind" class="inline-flex justify-center items-center gap-1.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 px-3 py-2 text-xs font-extrabold">
-                        📋 {{ $articleEvaluationName }}
+                        <x-icon name="clipboard" class="h-4 w-4" /> {{ $articleEvaluationName }}
                     </div>
                 @endif
                 <p id="ag-side-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">Pelajari semua bagian gambar dan penjelasan terlebih dahulu.</p>
@@ -357,7 +357,7 @@
                 btnPrev.disabled = active === 0;
                 btnNext.disabled = active === total - 1;
                 btnMarkText.textContent = viewed.has(active)
-                    ? (complete() ? 'Materi Selesai ✓' : 'Sudah Dipelajari ✓')
+                    ? (complete() ? 'Materi Selesai' : 'Sudah Dipelajari')
                     : (active === total - 1 ? 'Selesai Membaca' : 'Sudah Paham');
                 btnMark.disabled = viewed.has(active);
                 if (dots) {
@@ -376,26 +376,26 @@
                 if (complete()) {
                     if (hasEvaluation) {
                         if (evaluationPublished && evaluationSupported) {
-                            status.textContent = '✅ Evaluasi Siap!';
+                            window.setIconText(status, 'check-circle', 'Evaluasi Siap!');
                             sideTitle.textContent = 'Siap menguji pemahamanmu?';
                             sideDesc.textContent = 'Selanjutnya: ' + evaluationName + '. Yuk, kerjakan evaluasi dari Guru!';
                         } else if (!evaluationPublished) {
-                            status.textContent = '⏳ Evaluasi Belum Diterbitkan';
+                            window.setIconText(status, 'clock', 'Evaluasi Belum Diterbitkan');
                             sideTitle.textContent = 'Materi selesai!';
                             sideDesc.textContent = 'Tahap berikutnya adalah ' + evaluationName + '. Guru belum menerbitkan evaluasinya.';
                         } else {
-                            status.textContent = '⏳ Evaluasi Belum Bisa Dibuka';
+                            window.setIconText(status, 'clock', 'Evaluasi Belum Bisa Dibuka');
                             sideTitle.textContent = 'Materi selesai!';
                             sideDesc.textContent = 'Tahap berikutnya adalah ' + evaluationName + ', tetapi halaman pengerjaannya belum tersedia.';
                         }
                     } else {
-                        status.textContent = '✅ Materi Selesai!';
+                        window.setIconText(status, 'check-circle', 'Materi Selesai!');
                         sideTitle.textContent = nextLevelExists ? 'Hebat! Lanjut ke level berikutnya?' : 'Hebat! Level ini selesai!';
                         sideDesc.textContent = nextLevelExists && !nextLevelPlayable
                             ? 'Level berikutnya belum tersedia untuk dikerjakan.'
                             : 'Kamu sudah menyelesaikan materi ini. Ayo lanjutkan petualanganmu!';
                     }
-                    status.className = 'self-start inline-flex items-center px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-bold';
+                    status.className = 'self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-bold';
                     if (sideMascot) sideMascot.src = hasEvaluation ? mascotEvaluation : mascotHappy;
                     if (sideLink) {
                         sideLink.textContent = finalLabel + ' →';
@@ -412,7 +412,7 @@
                             : 'Belum Tersedia';
                     }
                 } else {
-                    status.textContent = '🔒 Tahap Berikutnya Terkunci';
+                    window.setIconText(status, 'lock', 'Tahap Berikutnya Terkunci');
                     sideTitle.textContent = 'Siap untuk tahap berikutnya?';
                     sideDesc.textContent = 'Pelajari setiap bagian gambar dan penjelasan terlebih dahulu.';
                     if (sideMascot) sideMascot.src = hasEvaluation ? mascotEvaluation : mascotThink;

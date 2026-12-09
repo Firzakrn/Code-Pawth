@@ -101,8 +101,9 @@ class StudentProfileSettingsTest extends TestCase
             ->assertSee('/ 18')
             ->assertSee('Level 2')
             ->assertSee('ALG1234')
-            ->assertSee('1/2 Level • 50%')
-            ->assertSee('★ 3 / 6 Bintang');
+            ->assertSee('1/2 Level')
+            ->assertSee('50%')
+            ->assertSee('3 / 6 Bintang');
 
         // Murid bergabung ke kelas baru berisi 2 level (6 bintang maksimal lagi).
         // Maksimal bintang bertambah (18 -> 24), namun total bintang (9) dan Level (Level 2) tidak turun.
@@ -156,6 +157,7 @@ class StudentProfileSettingsTest extends TestCase
             ->assertSee('/ 24')
             ->assertSee('Level 2')
             ->assertSee('PYT5678')
-            ->assertSee('0/2 Level • 0%');
+            ->assertSee('0/2 Level')
+            ->assertSee('0%');
     }
 }

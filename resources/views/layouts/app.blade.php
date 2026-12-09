@@ -38,6 +38,54 @@
     </style>
 
     @stack('styles')
+    <script>
+        window.createSvgIcon = function (name, className = 'h-4 w-4 shrink-0') {
+            const namespace = 'http://www.w3.org/2000/svg';
+            const icon = document.createElementNS(namespace, 'svg');
+            icon.setAttribute('class', className);
+            icon.setAttribute('aria-hidden', 'true');
+            icon.setAttribute('focusable', 'false');
+
+            const use = document.createElementNS(namespace, 'use');
+            use.setAttribute('href', `#icon-${name}`);
+            icon.appendChild(use);
+
+            return icon;
+        };
+
+        window.setIconText = function (element, name, text, className = 'h-4 w-4 shrink-0') {
+            element.replaceChildren(
+                window.createSvgIcon(name, className),
+                document.createTextNode(` ${text}`)
+            );
+        };
+
+        window.renderRatingStars = function (element, value, total = Number(element?.dataset.total) || 3) {
+            if (!element) return;
+
+            const stars = value === null ? null : Math.max(0, Math.min(total, Number(value) || 0));
+            const activeClass = element.dataset.activeClass || 'text-amber-400';
+            const inactiveClass = element.dataset.inactiveClass || 'text-slate-300';
+
+            element.replaceChildren();
+            if (stars === null) {
+                element.setAttribute('aria-label', '');
+                element.setAttribute('aria-hidden', 'true');
+                return;
+            }
+
+            for (let index = 0; index < total; index++) {
+                const filled = index < stars;
+                element.appendChild(window.createSvgIcon(
+                    filled ? 'star-filled' : 'star-outline',
+                    `h-4 w-4 ${filled ? activeClass : inactiveClass}`
+                ));
+            }
+
+            element.setAttribute('aria-label', `${stars} dari ${total} bintang`);
+            element.removeAttribute('aria-hidden');
+        };
+    </script>
 </head>
 
 @php
@@ -51,6 +99,7 @@
 @endphp
 
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row relative">
+    @include('components.icon-sprite')
     @includeIf('additional')
 
     <!-- =====================================================================

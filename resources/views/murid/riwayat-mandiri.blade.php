@@ -42,9 +42,8 @@
                                     <td class="p-3 font-bold">{{ $a->title }}</td>
                                     <td class="p-3">{{ $a->level }}</td>
                                     <td class="p-3 font-extrabold text-blue-700">{{ $a->score }}</td>
-                                    <td class="p-3 text-amber-500">
-                                        {{ str_repeat('★', \App\Services\PublicLearning::stars($a->score, $a->passing_score)) }}<span
-                                            class="text-slate-300">{{ str_repeat('★', 3 - \App\Services\PublicLearning::stars($a->score, $a->passing_score)) }}</span>
+                                    <td class="p-3">
+                                        <x-rating-stars :value="\App\Services\PublicLearning::stars($a->score, $a->passing_score)" :total="3" />
                                     </td>
                                     <td class="p-3 {{ $a->passed ? 'text-emerald-700' : 'text-amber-700' }}">
                                         {{ $a->passed ? 'Tuntas' : 'Coba lagi' }}</td>

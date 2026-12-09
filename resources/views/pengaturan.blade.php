@@ -317,8 +317,8 @@
                         <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 space-y-1.5">
                             <div class="flex items-center justify-between text-xs gap-2">
                                 <span class="font-bold text-slate-600">Progres ke Level {{ $studentLevel + 1 }}</span>
-                                <span id="stat-level-progress-label" class="font-extrabold text-blue-700">
-                                    {{ $starsInLevel }} / {{ $starsPerLevel }} ★ ({{ $starsToNextLevel }} ★ lagi)
+                                <span id="stat-level-progress-label" class="inline-flex items-center gap-1 font-extrabold text-blue-700">
+                                    {{ $starsInLevel }} / {{ $starsPerLevel }} <x-icon name="star-filled" class="h-3.5 w-3.5 text-amber-400" /> ({{ $starsToNextLevel }} <x-icon name="star-filled" class="h-3.5 w-3.5 text-amber-400" /> lagi)
                                 </span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
@@ -362,8 +362,8 @@
                                                 Guru: {{ $cls->teacher->name ?? 'Tim CodePawth' }} • Kode:
                                                 <span class="font-bold text-blue-700">{{ $cls->join_code ?: '-' }}</span>
                                             </div>
-                                            <div class="text-[10px] font-semibold text-amber-700 mt-0.5">
-                                                ★ {{ $card['earned_stars'] }} / {{ $card['max_stars'] }} Bintang
+                                            <div class="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 mt-0.5">
+                                                <x-icon name="star-filled" class="h-3 w-3" /> {{ $card['earned_stars'] }} / {{ $card['max_stars'] }} Bintang
                                             </div>
                                         </div>
                                         <span
