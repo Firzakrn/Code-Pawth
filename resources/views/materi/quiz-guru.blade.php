@@ -120,7 +120,7 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-            <p id="quiz-submit-hint" class="text-xs text-slate-500">Jawab semua soal sebelum memeriksa hasil.</p>
+            <p id="quiz-submit-hint" class="text-xs text-slate-500">Jawab semua soal objektif. Uraian boleh kosong.</p>
             <button id="quiz-submit" type="button" disabled class="rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed">✓ Periksa Jawaban</button>
         </div>
     </section>
@@ -136,7 +136,7 @@
             <p class="text-xs text-slate-500">Nilai minimal lulus: <strong>{{ $passingScore }}</strong></p>
         </div>
         <div class="w-full text-left space-y-3"><h4 class="text-sm font-extrabold text-slate-800">Navigasi Soal</h4><div id="quiz-number-grid"></div><p class="text-xs text-slate-500">Biru muda: sudah dijawab. Garis biru: soal aktif.</p></div>
-        <div class="w-full rounded-2xl bg-slate-50 p-3 text-left text-xs leading-relaxed text-slate-600"><strong class="block mb-1 text-slate-800">Petunjuk</strong>Untuk soal pilihan banyak, pilih semua jawaban yang benar. Uraian memerlukan koreksi manual. Hasil latihan belum disimpan.</div>
+        <div class="w-full rounded-2xl bg-slate-50 p-3 text-left text-xs leading-relaxed text-slate-600"><strong class="block mb-1 text-slate-800">Petunjuk</strong>Untuk soal pilihan banyak, pilih semua jawaban yang benar. Uraian bersifat opsional: terisi mendapat 50% bobot sebagai poin partisipasi, kosong 0 poin.</div>
     </aside>
 </div>
 
@@ -147,9 +147,9 @@
         <h3 id="quiz-result-title" class="text-xl font-extrabold text-slate-900"></h3>
         <div id="quiz-result-score" class="text-4xl font-extrabold text-blue-600"></div>
         <p id="quiz-result-desc" class="text-sm text-slate-600 whitespace-pre-line"></p>
-        <p class="text-xs text-slate-500">Hasil percobaan belum disimpan ke database atau progres level kelas.</p>
-        <div class="grid grid-cols-2 gap-2"><button id="quiz-review-btn" type="button" class="rounded-full border border-blue-100 bg-blue-50 py-3 px-3 text-sm font-bold text-blue-600">Lihat Jawaban</button><button id="quiz-retry" type="button" class="rounded-full bg-blue-600 py-3 px-3 text-sm font-bold text-white">Ulangi Quiz</button></div>
-        <a href="{{ $evaluationReturnUrl }}" class="block text-sm font-bold text-blue-600">← Kembali ke Peta Level / Dashboard</a>
+        <p id="quiz-save-note" class="text-xs text-slate-500"></p>
+        @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public' ? 'Kembali ke Belajar Mandiri' : 'Kembali ke Peta Level','retryLabel'=>'Ulangi Quiz'])
+        <button id="quiz-review-btn" type="button" class="w-full rounded-full border border-blue-100 bg-white py-2 px-3 text-sm font-bold text-blue-600">Lihat Jawaban</button>
     </div>
 </div>
 @endsection
@@ -176,12 +176,14 @@
         const answered = i => questions[i].type === 'essay' ? answers[i].trim().length > 0 : answers[i].length > 0;
         const same = (q,a) => q.keys.length > 0 && q.keys.length === a.length && q.keys.every(k=>a.includes(k));
         const countAnswered = () => questions.filter((_,i)=>answered(i)).length;
+        const missingRequired = () => questions.filter((q,i)=>q.type!=='essay' && !answered(i)).length;
         function progress() {
             const n = countAnswered(), total = questions.length;
             $('quiz-counter').textContent = $('quiz-side-counter').textContent = `${n} / ${total}`;
             $('quiz-progress').style.width = $('quiz-side-progress').style.width = `${n/total*100}%`;
-            $('quiz-submit').disabled = finished || n !== total;
-            $('quiz-submit-hint').textContent = finished ? 'Hasil latihan sudah diperiksa.' : n===total ? 'Semua soal sudah dijawab. Siap diperiksa!' : `Masih ada ${total-n} soal belum dijawab.`;
+            const missing = missingRequired();
+            $('quiz-submit').disabled = finished || missing !== 0;
+            $('quiz-submit-hint').textContent = finished ? 'Hasil latihan sudah diperiksa.' : missing===0 ? 'Siap diperiksa! Uraian boleh kosong.' : `Masih ada ${missing} soal objektif belum dijawab.`;
             $('quiz-clear').disabled = finished || !answered(index);
             const grid = $('quiz-number-grid'); grid.replaceChildren();
             questions.forEach((_,i)=>{
@@ -197,7 +199,7 @@
             $('quiz-type').textContent=labels[q.type]; $('quiz-position').textContent=`SOAL ${index+1} / ${questions.length}`;
             $('quiz-points').textContent=`${q.points} poin`; $('quiz-prompt').textContent=q.prompt;
             $('quiz-mascot').src=`${assetBase}/${q.mascot}`;
-            $('quiz-hint').textContent={single_choice:'Pilih satu jawaban yang benar.',multiple_choice:'Pilih lebih dari satu jawaban yang benar.',true_false:'Pilih Benar atau Salah.',essay:'Tuliskan jawabanmu di bawah ini.'}[q.type];
+            $('quiz-hint').textContent={single_choice:'Pilih satu jawaban yang benar.',multiple_choice:'Pilih lebih dari satu jawaban yang benar.',true_false:'Pilih Benar atau Salah.',essay:'Opsional. Isi jawaban untuk mendapat 50% bobot soal.'}[q.type];
             const box=$('quiz-options'); box.replaceChildren(); box.className=q.type==='essay'?'':'quiz-options';
             if(q.type==='essay') {
                 const t=document.createElement('textarea'); t.rows=5; t.maxLength=10000; t.value=a; t.disabled=finished;
@@ -214,7 +216,7 @@
             });
             $('quiz-prev').disabled=index===0; $('quiz-next').disabled=index===questions.length-1;
             const review=$('quiz-review'); review.classList.toggle('hidden',!finished);
-            if(finished) review.textContent=q.type==='essay'?(answered(index)?'Uraian terisi. Belum dinilai oleh guru.':'Uraian tidak dijawab.'):(same(q,a)?'✓ Jawaban benar!':'Jawaban belum tepat.')+(q.explanation?'\n'+q.explanation:'');
+            if(finished) review.textContent=q.type==='essay'?(answered(index)?'Uraian terisi: 50% bobot (poin partisipasi).':'Uraian kosong: 0 poin.'):(same(q,a)?'✓ Jawaban benar!':'Jawaban belum tepat.')+(q.explanation?'\n'+q.explanation:'');
             progress();
         }
         function tick() {
@@ -227,7 +229,7 @@
             if(finished)return;
             finished=true; clearInterval(timer);
             let earned=0,total=0,pending=0,correct=0,objective=0;
-            questions.forEach((q,i)=>{total+=q.points;if(q.type==='essay'){if(answered(i))pending++;}else{objective++;if(same(q,answers[i])){earned+=q.points;correct++;}}});
+            questions.forEach((q,i)=>{total+=q.points;if(q.type==='essay'){if(answered(i))earned+=q.points/2;}else{objective++;if(same(q,answers[i])){earned+=q.points;correct++;}}});
             let score=Math.round(earned/total*100), savedClass=null;
             if(window.CLASS_LEARNING?.evaluationUrl){
                 $('quiz-submit').disabled=true;
@@ -235,24 +237,26 @@
                 catch(error){finished=false;deadline=Date.now()+Math.max(30,duration)*1000;timer=setInterval(tick,250);render();alert(error.message);return;}
             }
             $('quiz-score').textContent=score;
-            const passed=savedClass?savedClass.passed:score>=pass, stars=savedClass?savedClass.stars:(score===100?3:passed?2:score>=50?1:0);
+            const passed=savedClass?savedClass.passed:score>=pass, stars=!passed?(score>=50?1:0):savedClass?savedClass.stars:(score===100?3:2);
             $('quiz-stars').textContent=pending?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
-            $('quiz-result-title').textContent=pending?'Menunggu Koreksi Uraian':passed?'Selamat, Kamu Lulus!':timeout?'Waktu Habis!':'Ayo Coba Lagi!';
+            $('quiz-result-title').textContent=pending?'Menunggu Koreksi Uraian':passed?'Selamat, Kamu Lulus!':timeout?'Waktu Habis!':'Upss, Kamu Belum Lulus!';
             $('quiz-result-score').textContent=score===null?'Menunggu nilai':`${score} / 100${pending?'*':''}`;
             $('quiz-result-desc').textContent=`Jawaban objektif benar: ${correct} / ${objective}.`+(pending?`\n*Skor sementara; ${pending} uraian belum dinilai.`:`\nSyarat lulus: ${pass}.`);
             $('quiz-result-mascot').src=`${assetBase}/${pending?'mascot_think.png':passed?'mascot_happy.png':'mascot_what.png'}`;
             const speech=$('materi-mascot-speech'); if(speech)speech.textContent=pending?'Uraian perlu diperiksa guru.':passed?'Hebat! Kamu lulus latihan ini!':'Tetap semangat belajar!';
-            if(savedClass){$('quiz-result-desc').textContent=savedClass.pending?'Jawaban tersimpan. Guru akan memberi nilai akhir.':`Nilai tersimpan: ${score}/100.`+(savedClass.completed?` Level tuntas — ${savedClass.stars} bintang!`:'');const link=$('quiz-modal').querySelector('a[href]');if(link)link.href=savedClass.next_url;}
-            render(); $('quiz-modal').classList.remove('hidden'); $('quiz-modal').classList.add('flex'); $('quiz-review-btn').focus();
+            if(savedClass){$('quiz-result-desc').textContent=savedClass.pending?'Jawaban tersimpan. Guru akan memberi nilai akhir.':`Nilai tersimpan: ${score}/100.`+(passed && savedClass.completed && !window.MATERI_CTX.publicLearning?` Level tuntas — ${savedClass.stars} bintang!`:'');}
+            if(!passed && !pending) $('quiz-result-desc').textContent+=`\nNilai minimal lulus: ${pass}. Yuk, coba lagi!`;
+            const focus=window.configureLearningResult($('quiz-modal'),savedClass ?? {passed,pending:Boolean(pending)},start);
+            $('quiz-save-note').textContent=savedClass?'Nilai disimpan oleh server. Uraian dinilai sebagai poin partisipasi.':'Pratinjau: hasil tidak disimpan ke database.';
+            render(); $('quiz-modal').classList.remove('hidden'); $('quiz-modal').classList.add('flex'); focus.focus();
         }
         function closeModal(){ $('quiz-modal').classList.add('hidden'); $('quiz-modal').classList.remove('flex'); }
         function start(){clearInterval(timer);answers=questions.map(q=>q.type==='essay'?'':[]);index=0;finished=false;deadline=Date.now()+duration*1000;$('quiz-score').textContent='0';closeModal();render();tick();timer=setInterval(tick,250);}
         $('quiz-prev').onclick=()=>{if(index>0){index--;render();}};
         $('quiz-next').onclick=()=>{if(index<questions.length-1){index++;render();}};
         $('quiz-clear').onclick=()=>{if(!finished){answers[index]=questions[index].type==='essay'?'':[];render();}};
-        $('quiz-submit').onclick=()=>{if(countAnswered()===questions.length)finish();};
+        $('quiz-submit').onclick=()=>{if(missingRequired()===0)finish();};
         $('quiz-review-btn').onclick=()=>{closeModal();index=0;render();$('quiz-prev').parentElement.scrollIntoView({block:'nearest'});};
-        $('quiz-retry').onclick=start;
         start();
     };
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

@@ -23,11 +23,24 @@ class ClassLearningResultController extends Controller
             abort_unless($request->user()->role==='murid' && PublicContent::materialVisible($material),403);
             DB::table('public_material_completions')->insertOrIgnore(['user_id'=>$request->user()->id,'learning_material_id'=>$material->id,'created_at'=>now(),'updated_at'=>now()]);
             $evaluation=PublicContent::linkedEvaluation($material);
-            return response()->json(['next_url'=>$evaluation?route('evaluasi.kelas.show',$evaluation):route('murid.mandiri.history')]);
+            return response()->json(['next_url'=>$evaluation?route('evaluasi.kelas.show',$evaluation):route('murid.mandiri.history'), 'completed'=>!$evaluation, 'next_activity_url'=>$evaluation?route('evaluasi.kelas.show',$evaluation):null, 'next_activity_label'=>$evaluation?'Lanjut ke Evaluasi':null]);
         }
         $level=$this->authorizeContent($request,$material);
         DB::table('class_material_completions')->insertOrIgnore(['user_id'=>$request->user()->id,'learning_material_id'=>$material->id,'created_at'=>now(),'updated_at'=>now()]);
-        return response()->json(['next_url'=>Progress::nextUrl($level,$request->user()->id)]);
+        $uid=$request->user()->id;
+        [$materials,$evaluations]=Progress::contents($level);
+        $state=Progress::state($materials,$evaluations,$uid);
+        $map=route('murid.peta-level',['class_id'=>$level->learning_class_id]);
+        $currentNext=Progress::nextUrl($level,$uid);
+        $nextActivity=$currentNext!==$map ? $currentNext : null;
+        // Saat mengulang materi pada level gabungan, tetap buka evaluasi level ini.
+        // Pencapaian lama tidak dihapus atau diturunkan.
+        if (!$nextActivity && $state['completed']) {
+            $evaluation=$evaluations->first(fn($item)=>in_array($item->template,['matching','code_choice','flowchart'],true));
+            if ($evaluation) $nextActivity=route('evaluasi.kelas.show',$evaluation);
+        }
+        $nextLevel=!$nextActivity && $state['completed'] && $state['stars']>=2 ? Progress::nextLevelUrl($level,$uid) : null;
+        return response()->json(['next_url'=>$nextActivity ?? $nextLevel ?? $map, 'completed'=>$state['completed'], 'stars'=>$state['stars'], 'next_level_url'=>$nextLevel, 'next_activity_url'=>$nextActivity, 'next_activity_label'=>$nextActivity ? ($state['done_materials']->count()<$materials->count()?'Lanjut ke Materi':'Lanjut ke Evaluasi') : null]);
     }
     public function submit(Request $request, LearningEvaluation $evaluation)
     {
@@ -65,7 +78,9 @@ class ClassLearningResultController extends Controller
                     $answer=$answers[$i]??null;
                     if(($q['type']??'')==='essay'){
                         abort_unless($answer===null || (is_string($answer)&&strlen($answer)<=40000),422,'Uraian tidak valid.');
-                        if(trim((string)$answer)!=='')$pending=true;
+                        // Uraian mendapat 50% bobot sebagai poin partisipasi, kosong 0.
+                        // Tidak menunggu koreksi guru; skor akhir tetap dihitung di server.
+                        if(preg_match('/\S/u', (string)$answer) === 1)$earned += $points / 2;
                         continue;
                     }
                     if($answer===null)continue;
@@ -94,7 +109,7 @@ class ClassLearningResultController extends Controller
         $passed=!$pending && $score>=$pass;
         $id=DB::table('class_evaluation_attempts')->insertGetId(['user_id'=>$uid,'learning_evaluation_id'=>$evaluation->id,'answers'=>json_encode($answers,JSON_THROW_ON_ERROR),'score'=>$pending?null:$score,'passing_score'=>$pass,'passed'=>$passed,'status'=>$pending?'pending':'graded','created_at'=>now(),'updated_at'=>now()]);
         $state=Progress::state($materials,$evaluations,$uid);
-        return response()->json(['attempt_id'=>$id,'score'=>$pending?null:$score,'pending'=>$pending,'passed'=>$passed,'completed'=>$state['completed'],'stars'=>$state['stars'],'next_url'=>$passed?Progress::nextUrl($level,$uid):route('murid.peta-level',['class_id'=>$level->learning_class_id]),'review'=>$evaluation->template==='code_choice'?array_map(fn($q)=>['keys'=>$q['correct_answers']??[],'explanation'=>$q['explanation']??''],$questions):[]]);
+        return response()->json(['attempt_id'=>$id,'score'=>$pending?null:$score,'pending'=>$pending,'passed'=>$passed,'completed'=>$state['completed'],'stars'=>$state['stars'],'next_level_url'=>$passed && $state['completed'] && $state['stars'] >= 2 ? Progress::nextLevelUrl($level,$uid) : null,'next_url'=>$passed?Progress::nextUrl($level,$uid):route('murid.peta-level',['class_id'=>$level->learning_class_id]),'review'=>$evaluation->template==='code_choice'?array_map(fn($q)=>['keys'=>$q['correct_answers']??[],'explanation'=>$q['explanation']??''],$questions):[]]);
     }
     // Bandingkan struktur dan label, bukan posisi atau ID buatan browser. Solusi lain diperiksa guru.
     private function canonicalGraph($graph): ?array
