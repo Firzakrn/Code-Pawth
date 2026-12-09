@@ -6,8 +6,8 @@
     <div class="relative w-full min-h-full overflow-x-hidden">
 
         <!-- =====================================================================
-                 DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
-            ====================================================================== -->
+                     DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
+                ====================================================================== -->
         <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
             <!-- Blob Besar Pastel -->
             <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-200/45 blur-3xl"></div>
@@ -58,8 +58,8 @@
         </div>
 
         <!-- =====================================================================
-                 KONTEN UTAMA MATERI SAYA
-            ====================================================================== -->
+                     KONTEN UTAMA MATERI SAYA
+                ====================================================================== -->
         <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-6 space-y-6">
 
             {{-- NAVIGASI / BREADCRUMB --}}
@@ -130,7 +130,6 @@
                             </svg>
                             <span>Buat Materi Baru</span>
                         </a>
-                        <a href="{{ route('guru.evaluasi.public.index') }}" class="inline-flex rounded-full border border-blue-100 bg-blue-50 px-5 py-2.5 text-xs font-extrabold text-blue-700">Evaluasi Publik Saya</a>
                     </div>
                 </div>
 
@@ -189,7 +188,7 @@
                                     <span>
                                         {{ $material->visibility === 'public' ? 'Target:' : 'Kelas:' }}
                                         <strong class="text-slate-700 font-bold">
-                                            {{ $material->visibility === 'public' ? 'Publik — Belajar Mandiri' : ($material->learningClass?->name ?? 'Belum memilih kelas') }}
+                                            {{ $material->visibility === 'public' ? 'Publik — Belajar Mandiri' : $material->learningClass?->name ?? 'Belum memilih kelas' }}
                                         </strong>
                                     </span>
                                 </div>

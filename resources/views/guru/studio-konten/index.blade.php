@@ -12,7 +12,7 @@
         [
             'id' => 'flashcard',
             'type' => 'materi',
-            'title' => 'Flashcard Interaktif',
+            'title' => 'Flashcard',
             'description' => 'Kartu dua sisi untuk mengenalkan konsep, sintaks, dan istilah pemrograman.',
             'mascot' => 'mascot_card.png',
             'levels' => ['SD', 'SMP', 'SMA'],
@@ -28,7 +28,7 @@
         [
             'id' => 'artikel',
             'type' => 'materi',
-            'title' => 'Penjelasan Dengan Gambar',
+            'title' => 'Materi Bergambar',
             'description' => 'Materi berbentuk bacaan dengan subjudul, gambar, dan penjelasan.',
             'mascot' => 'mascot_dashboard.png',
             'levels' => ['SD', 'SMP', 'SMA'],
@@ -45,7 +45,7 @@
         [
             'id' => 'coding',
             'type' => 'materi',
-            'title' => 'Praktik Coding Python',
+            'title' => 'Flowchart + Python',
             'description' => 'Unggah gambar, poster, atau screenshot, kemudian berikan penjelasan.',
             'mascot' => 'mascot_what.png',
             'levels' => ['SD', 'SMP', 'SMA'],
@@ -77,7 +77,7 @@
         [
             'id' => 'code_choice',
             'type' => 'evaluasi',
-            'title' => 'Quiz Pemrograman',
+            'title' => 'Quiz Pilihan Ganda',
             'description' => 'memilih jawaban yang benar dari beberapa pilihan dari pertanyaan yang telah disediakan.',
             'mascot' => 'mascot_think.png',
             'levels' => ['SD', 'SMP', 'SMA'],
@@ -87,7 +87,7 @@
         [
             'id' => 'flowchart',
             'type' => 'evaluasi',
-            'title' => 'Flowchart + Preview Kode',
+            'title' => 'Flowchart + Python',
             'description' => 'Siswa menyusun diagram alur dan melihat hasil kode secara otomatis.',
             'mascot' => 'mascot_class.png',
             'levels' => ['SMP', 'SMA'],
@@ -101,9 +101,10 @@
             ],
         ],
         [
+            // BUAT INI JADI REDUP
             'id' => 'coding-blocks',
             'type' => 'evaluasi',
-            'title' => 'Coding Blocks',
+            'title' => 'COMING SOON',
             'description' => 'Blok kode yang bisa disusun, dipindahkan, dan diedit nilainya.',
             'mascot' => 'mascot_run.png',
             'levels' => ['SMP', 'SMA'],
@@ -134,8 +135,8 @@
     <div class="relative w-full h-full min-h-0 overflow-y-auto overflow-x-hidden">
 
         <!-- =====================================================================
-                             DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
-                        ====================================================================== -->
+                                                                                                     DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
+                                                                                                ====================================================================== -->
         <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
             <!-- Blob Besar Pastel -->
             <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-200/45 blur-3xl"></div>
@@ -199,8 +200,8 @@
         </div>
 
         <!-- =====================================================================
-                             KONTEN UTAMA STUDIO KONTEN GURU
-                        ====================================================================== -->
+                                                                                                     KONTEN UTAMA STUDIO KONTEN GURU
+                                                                                                ====================================================================== -->
         <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-6 space-y-6">
 
             {{-- BREADCRUMB --}}
@@ -254,7 +255,7 @@
                                 d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span>RUANG KREATIF PENGAJAR</span>
+                        <span>LIHAT MATERI UNTUK SISWA</span>
                     </div>
 
                     <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -262,9 +263,8 @@
                     </h1>
 
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
-                        Pilih template, siapkan materi, dan rancang
-                        aktivitas belajar yang seru untuk siswa.
-                        Tidak perlu membuat desain dari awal!
+                        Buat materi tidak perlu dari nol, pilih template, isi apa yang ingin disampaikan, terbitkan.
+                        <br>Siswamu siap level-up!
                     </p>
 
                     <div class="flex flex-wrap items-center gap-2.5 pt-2">
@@ -285,17 +285,9 @@
                                 <path
                                     d="M3.265 10.602l7.668 4.129a2.25 2.25 0 002.134 0l7.668-4.13 1.37.739a.75.75 0 010 1.32l-9.75 5.25a.75.75 0 01-.71 0l-9.75-5.25a.75.75 0 010-1.32l1.37-.738z" />
                             </svg>
-                            <span>4 Template Evaluasi</span>
+                            <span>3 Template Evaluasi</span>
                         </span>
 
-                        <span
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50/90 border border-sky-100 text-xs font-extrabold text-sky-700">
-                            <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M11.7 2.805a.75.75 0 01.6 0A60.65 60.65 0 0122.83 8.72a.75.75 0 01-.231 1.337 49.949 49.949 0 00-9.902 3.912l-.003.002-.34.18a.75.75 0 01-.707 0A50.009 50.009 0 007.5 12.174v-.224c0-.131.067-.248.172-.311a54.614 54.614 0 014.653-2.52.75.75 0 00-.65-1.352 56.129 56.129 0 00-4.78 2.589 1.858 1.858 0 00-.859 1.228 49.803 49.803 0 00-4.634-1.527.75.75 0 01-.231-1.337A60.653 60.653 0 0111.7 2.805z" />
-                            </svg>
-                            <span>SD – SMA</span>
-                        </span>
                     </div>
 
                     @if ($hasMaterialList)
@@ -409,26 +401,6 @@
                 </div>
             @endunless
 
-            {{-- INTRO PILIH TEMPLATE --}}
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3">
-                <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
-                        PERPUSTAKAAN TEMPLATE
-                    </span>
-
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
-                        Mau membuat apa hari ini?
-                    </h2>
-
-                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                        Pilih template yang sesuai dengan kebutuhan pembelajaranmu.
-                    </p>
-                </div>
-
-                <img src="{{ asset('images/guru_peek.png') }}" alt="Maskot mengintip pilihan template"
-                    class="w-24 h-24 object-contain self-end shrink-0 drop-shadow-xs">
-            </div>
-
             {{-- TOOLBAR FILTER --}}
             <div
                 class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -465,19 +437,6 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <div class="relative">
-                        <select id="studioLevel" aria-label="Filter jenjang"
-                            class="w-full sm:w-44 appearance-none rounded-full bg-slate-50 border border-slate-200 px-4 py-2 pr-9 text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 outline-none cursor-pointer">
-                            <option value="semua">Semua Jenjang</option>
-                            <option value="SD">SD</option>
-                            <option value="SMP">SMP</option>
-                            <option value="SMA">SMA</option>
-                        </select>
-                        <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
-                            fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </div>
 
                     <div class="relative">
                         <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -502,10 +461,10 @@
                             01 / MATERI
                         </span>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
-                            Template Materi
+                            Buat Materi Baru
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                            Buat konten pembelajaran yang menarik dan mudah dipahami.
+                            Konten materi yang bisa dibuat untuk siswa.
                         </p>
                     </div>
 
@@ -617,7 +576,7 @@
 
                     <span
                         class="px-3.5 py-1.5 rounded-full bg-white border border-indigo-100 text-xs font-extrabold text-indigo-700 shadow-2xs shrink-0">
-                        4 Template
+                        3 Template
                     </span>
                 </div>
 
@@ -625,18 +584,20 @@
                     @foreach ($evaluationTemplates as $template)
                         @php
                             // Hanya 3 editor yang sudah tersedia. Coding Blocks menyusul.
-                            $evaluationEditorUrl = \Illuminate\Support\Facades\Route::has('guru.evaluasi.create')
-                                && in_array($template['id'], ['matching', 'code_choice', 'flowchart'], true)
-                                ? route('guru.evaluasi.create', ['template' => $template['id']])
-                                : '';
+                            $evaluationEditorUrl =
+                                \Illuminate\Support\Facades\Route::has('guru.evaluasi.create') &&
+                                in_array($template['id'], ['matching', 'code_choice', 'flowchart'], true)
+                                    ? route('guru.evaluasi.create', ['template' => $template['id']])
+                                    : '';
                         @endphp
                         <article
-                            class="studio-template group bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                            class="studio-template group bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-soft-card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg {{ $template['id'] === 'coding-blocks' ? 'opacity-50' : '' }}"
                             data-id="{{ $template['id'] }}" data-type="{{ $template['type'] }}"
                             data-levels="{{ implode(',', $template['levels']) }}" data-title="{{ $template['title'] }}"
                             data-description="{{ $template['description'] }}" data-example="{{ $template['example'] }}"
                             data-fields="{{ implode('|', $template['fields']) }}"
-                            data-mascot="{{ asset('images/' . $template['mascot']) }}" data-editor-url="{{ $evaluationEditorUrl }}">
+                            data-mascot="{{ asset('images/' . $template['mascot']) }}"
+                            data-editor-url="{{ $evaluationEditorUrl }}">
                             <div
                                 class="relative h-44 bg-gradient-to-br from-indigo-50 via-blue-50 to-sky-50/70 flex items-end justify-center overflow-hidden pt-4">
                                 <!-- Dekorasi Awan & Paw Besar -->
@@ -1060,7 +1021,7 @@
             // 1. FILTER TEMPLATE
             // ==========================================
             function applyFilters() {
-                const level = levelFilter.value;
+                const level = levelFilter?.value ?? 'semua';
                 const keyword = searchInput.value.trim().toLowerCase();
 
                 let materialCount = 0;
@@ -1116,7 +1077,7 @@
                 });
             });
 
-            levelFilter.addEventListener('change', applyFilters);
+            levelFilter?.addEventListener('change', applyFilters);
             searchInput.addEventListener('input', applyFilters);
 
             // ==========================================
@@ -1148,12 +1109,12 @@
                 if (type === 'evaluasi') {
                     const tersedia = Boolean(editorUrl);
                     chooseButton.disabled = !tersedia;
-                    chooseButton.textContent = tersedia
-                        ? 'Buat Evaluasi Ini →'
-                        : 'Editor Evaluasi Belum Tersedia';
-                    modalNote.textContent = tersedia
-                        ? 'Buka editor Guru untuk membuat soal, menentukan jawaban benar, memilih kelas, dan menyimpan evaluasi.'
-                        : 'Editor untuk template ini belum dibuat.';
+                    chooseButton.textContent = tersedia ?
+                        'Buat Evaluasi Ini →' :
+                        'Editor Evaluasi Belum Tersedia';
+                    modalNote.textContent = tersedia ?
+                        'Buka editor Guru untuk membuat soal, menentukan jawaban benar, memilih kelas, dan menyimpan evaluasi.' :
+                        'Editor untuk template ini belum dibuat.';
                 } else if (card.dataset.id === 'coding' && editorUrl) {
                     chooseButton.disabled = false;
                     chooseButton.textContent = 'Lihat Contoh Praktik Coding →';
@@ -1229,196 +1190,271 @@
 {{-- TAMBAHAN STUDIO CODING GURU — TIDAK MENGGANTI DESAIN ASLI --}}
 
 @push('styles')
-<style>
-.cb-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin: 6px 0 12px;
-}
-.cb-btn {
-    border: 1px solid #bfdbfe;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 11px;
-    font-weight: 800;
-    border-radius: 11px;
-    padding: 8px 11px;
-    cursor: pointer;
-}
-.cb-btn[aria-pressed="true"],
-.cb-btn.cb-primary {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: white;
-}
-.cb-surface {
-    padding: 12px;
-    border: 1px solid #bfdbfe;
-    border-radius: 16px;
-    background: #f3f8ff;
-}
-.cb-palette {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-}
-.cb-palette button {
-    border: 1px solid #dbeafe;
-    background: white;
-    padding: 8px 3px;
-    border-radius: 10px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #334155;
-    cursor: pointer;
-}
-.cb-canvas {
-    width: 100%;
-    height: auto;
-    display: block;
-    touch-action: none;
-    border: 1px dashed #bfdbfe;
-    border-radius: 12px;
-    background: white;
-    margin-top: 10px;
-}
-.cb-canvas [data-node] {
-    cursor: grab;
-}
-.cb-row {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 10px;
-}
-.cb-input,
-.cb-select {
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    padding: 8px 9px;
-    font-size: 12px;
-    color: #334155;
-    background: white;
-    min-width: 0;
-}
-.cb-input {
-    flex: 1;
-}
-.cb-help {
-    font-size: 11px;
-    color: #64748b;
-    line-height: 1.5;
-    margin-top: 8px;
-}
-.cb-code {
-    display: block;
-    width: 100%;
-    min-height: 280px;
-    resize: vertical;
-    background: #0f172a;
-    color: #bbf7d0;
-    padding: 14px;
-    border: 1px solid #334155;
-    outline: none;
-    font: 13px/1.7 Consolas, monospace;
-}
-.cb-code:focus {
-    border-color: #60a5fa;
-}
-.cb-darkbar {
-    background: #1e293b;
-    border-radius: 13px 13px 0 0;
-    padding: 10px 14px;
-    color: #e2e8f0;
-    font: 700 12px Consolas, monospace;
-}
-</style>
+    <style>
+        .cb-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: 6px 0 12px;
+        }
+
+        .cb-btn {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 800;
+            border-radius: 11px;
+            padding: 8px 11px;
+            cursor: pointer;
+        }
+
+        .cb-btn[aria-pressed="true"],
+        .cb-btn.cb-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+
+        .cb-surface {
+            padding: 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            background: #f3f8ff;
+        }
+
+        .cb-palette {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .cb-palette button {
+            border: 1px solid #dbeafe;
+            background: white;
+            padding: 8px 3px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .cb-canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            touch-action: none;
+            border: 1px dashed #bfdbfe;
+            border-radius: 12px;
+            background: white;
+            margin-top: 10px;
+        }
+
+        .cb-canvas [data-node] {
+            cursor: grab;
+        }
+
+        .cb-row {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .cb-input,
+        .cb-select {
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 8px 9px;
+            font-size: 12px;
+            color: #334155;
+            background: white;
+            min-width: 0;
+        }
+
+        .cb-input {
+            flex: 1;
+        }
+
+        .cb-help {
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .cb-code {
+            display: block;
+            width: 100%;
+            min-height: 280px;
+            resize: vertical;
+            background: #0f172a;
+            color: #bbf7d0;
+            padding: 14px;
+            border: 1px solid #334155;
+            outline: none;
+            font: 13px/1.7 Consolas, monospace;
+        }
+
+        .cb-code:focus {
+            border-color: #60a5fa;
+        }
+
+        .cb-darkbar {
+            background: #1e293b;
+            border-radius: 13px 13px 0 0;
+            padding: 10px 14px;
+            color: #e2e8f0;
+            font: 700 12px Consolas, monospace;
+        }
+    </style>
 @endpush
 
 @push('scripts')
-<script>
-if (!window.__cpTeacherBuilderInitialized) {
+    <script>
+        if (!window.__cpTeacherBuilderInitialized) {
 
-window.__cpTeacherBuilderInitialized = true;
+            window.__cpTeacherBuilderInitialized = true;
 
-document.addEventListener('DOMContentLoaded', function () {
+            document.addEventListener('DOMContentLoaded', function() {
 
-    const form = document.getElementById('tc-form');
-    const oldFlow = document.getElementById('mini-node-step1')?.parentElement;
-    const firstCodeRow = document.querySelector('[data-row="step1"]');
-    const oldCode = firstCodeRow?.parentElement?.parentElement;
+                const form = document.getElementById('tc-form');
+                const oldFlow = document.getElementById('mini-node-step1')?.parentElement;
+                const firstCodeRow = document.querySelector('[data-row="step1"]');
+                const oldCode = firstCodeRow?.parentElement?.parentElement;
 
-    if (!form || !oldFlow || !oldCode) {
-        console.warn('Komponen editor Coding Guru tidak ditemukan.');
-        return;
-    }
+                if (!form || !oldFlow || !oldCode) {
+                    console.warn('Komponen editor Coding Guru tidak ditemukan.');
+                    return;
+                }
 
-    // Data yang sudah disimpan di database.
-    const savedGraph = @json(old('coding.flowchart', $coding['flowchart'] ?? null));
-    const savedCode = @json(old('coding.example_code', $coding['example_code'] ?? ''));
-    const savedStarter = @json(old('coding.starter_code', $coding['starter_code'] ?? ''));
-    const savedShow = @json(old('coding.show_example_to_students', $coding['show_example_to_students'] ?? false));
+                // Data yang sudah disimpan di database.
+                const savedGraph = @json(old('coding.flowchart', $coding['flowchart'] ?? null));
+                const savedCode = @json(old('coding.example_code', $coding['example_code'] ?? ''));
+                const savedStarter = @json(old('coding.starter_code', $coding['starter_code'] ?? ''));
+                const savedShow = @json(old('coding.show_example_to_students', $coding['show_example_to_students'] ?? false));
 
-    const uid = () => 'n' + Math.random().toString(36).slice(2, 9);
+                const uid = () => 'n' + Math.random().toString(36).slice(2, 9);
 
-    let graph = { nodes: [], edges: [] };
+                let graph = {
+                    nodes: [],
+                    edges: []
+                };
 
-    try {
-        const data = typeof savedGraph === 'string'
-            ? JSON.parse(savedGraph)
-            : savedGraph;
+                try {
+                    const data = typeof savedGraph === 'string' ?
+                        JSON.parse(savedGraph) :
+                        savedGraph;
 
-        if (data && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
-            graph = data;
-        }
-    } catch (_) {}
+                    if (data && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
+                        graph = data;
+                    }
+                } catch (_) {}
 
-    // Contoh awal yang bisa disusun ulang oleh Guru.
-    if (!graph.nodes.length) {
-        graph = {
-            nodes: [
-                { id: 'start', type: 'start', label: 'Mulai', x: 340, y: 48 },
-                { id: 'input', type: 'input', label: 'Input bilangan', x: 340, y: 145 },
-                { id: 'choice', type: 'decision', label: 'bilangan % 2 == 0?', x: 340, y: 251 },
-                { id: 'yes', type: 'process', label: 'Tampilkan Genap', x: 165, y: 375 },
-                { id: 'no', type: 'output', label: 'Tampilkan Ganjil', x: 515, y: 375 },
-                { id: 'end', type: 'end', label: 'Selesai', x: 340, y: 502 }
-            ],
-            edges: [
-                { source: 'start', target: 'input', label: '' },
-                { source: 'input', target: 'choice', label: '' },
-                { source: 'choice', target: 'yes', label: 'Ya' },
-                { source: 'choice', target: 'no', label: 'Tidak' },
-                { source: 'yes', target: 'end', label: '' },
-                { source: 'no', target: 'end', label: '' }
-            ]
-        };
-    }
+                // Contoh awal yang bisa disusun ulang oleh Guru.
+                if (!graph.nodes.length) {
+                    graph = {
+                        nodes: [{
+                                id: 'start',
+                                type: 'start',
+                                label: 'Mulai',
+                                x: 340,
+                                y: 48
+                            },
+                            {
+                                id: 'input',
+                                type: 'input',
+                                label: 'Input bilangan',
+                                x: 340,
+                                y: 145
+                            },
+                            {
+                                id: 'choice',
+                                type: 'decision',
+                                label: 'bilangan % 2 == 0?',
+                                x: 340,
+                                y: 251
+                            },
+                            {
+                                id: 'yes',
+                                type: 'process',
+                                label: 'Tampilkan Genap',
+                                x: 165,
+                                y: 375
+                            },
+                            {
+                                id: 'no',
+                                type: 'output',
+                                label: 'Tampilkan Ganjil',
+                                x: 515,
+                                y: 375
+                            },
+                            {
+                                id: 'end',
+                                type: 'end',
+                                label: 'Selesai',
+                                x: 340,
+                                y: 502
+                            }
+                        ],
+                        edges: [{
+                                source: 'start',
+                                target: 'input',
+                                label: ''
+                            },
+                            {
+                                source: 'input',
+                                target: 'choice',
+                                label: ''
+                            },
+                            {
+                                source: 'choice',
+                                target: 'yes',
+                                label: 'Ya'
+                            },
+                            {
+                                source: 'choice',
+                                target: 'no',
+                                label: 'Tidak'
+                            },
+                            {
+                                source: 'yes',
+                                target: 'end',
+                                label: ''
+                            },
+                            {
+                                source: 'no',
+                                target: 'end',
+                                label: ''
+                            }
+                        ]
+                    };
+                }
 
-    let selected = graph.nodes[0]?.id ?? null;
-    let linking = null;
-    let dragging = null;
+                let selected = graph.nodes[0]?.id ?? null;
+                let linking = null;
+                let dragging = null;
 
-    // Hidden input untuk Laravel.
-    const storage = document.createElement('input');
-    storage.type = 'hidden';
-    storage.name = 'coding[flowchart_json]';
-    form.appendChild(storage);
+                // Hidden input untuk Laravel.
+                const storage = document.createElement('input');
+                storage.type = 'hidden';
+                storage.name = 'coding[flowchart_json]';
+                form.appendChild(storage);
 
-    function saveGraph() {
-        storage.value = JSON.stringify(graph);
-    }
+                function saveGraph() {
+                    storage.value = JSON.stringify(graph);
+                }
 
-    // ====================================
-    // PANEL KIRI — FLOWCHART BUILDER
-    // ====================================
+                // ====================================
+                // PANEL KIRI — FLOWCHART BUILDER
+                // ====================================
 
-    const flowButtons = document.createElement('div');
-    flowButtons.className = 'cb-controls';
+                const flowButtons = document.createElement('div');
+                flowButtons.className = 'cb-controls';
 
-    flowButtons.innerHTML = `
+                flowButtons.innerHTML = `
         <button type="button" id="cb-edit-flow"
             class="cb-btn" aria-pressed="false">
             🧩 Susun Flowchart
@@ -1430,13 +1466,13 @@ document.addEventListener('DOMContentLoaded', function () {
         </button>
     `;
 
-    oldFlow.before(flowButtons);
+                oldFlow.before(flowButtons);
 
-    const builder = document.createElement('div');
-    builder.className = 'cb-surface';
-    builder.style.display = 'none';
+                const builder = document.createElement('div');
+                builder.className = 'cb-surface';
+                builder.style.display = 'none';
 
-    builder.innerHTML = `
+                builder.innerHTML = `
         <p class="text-xs font-extrabold text-blue-700"
            style="margin-bottom:7px">
             Pilih Bentuk Flowchart
@@ -1507,146 +1543,146 @@ document.addEventListener('DOMContentLoaded', function () {
         </p>
     `;
 
-    oldFlow.after(builder);
+                oldFlow.after(builder);
 
-    const svg = builder.querySelector('#cb-svg');
-    const nodeLayer = builder.querySelector('#cb-nodes');
-    const edgeLayer = builder.querySelector('#cb-edges');
-    const labelInput = builder.querySelector('#cb-label');
-    const notice = builder.querySelector('#cb-notice');
+                const svg = builder.querySelector('#cb-svg');
+                const nodeLayer = builder.querySelector('#cb-nodes');
+                const edgeLayer = builder.querySelector('#cb-edges');
+                const labelInput = builder.querySelector('#cb-label');
+                const notice = builder.querySelector('#cb-notice');
 
-    const shapes = [
-        ['start', 'Mulai'],
-        ['end', 'Selesai'],
-        ['process', 'Proses'],
-        ['input', 'Input'],
-        ['output', 'Output'],
-        ['decision', 'Kondisi'],
-        ['document', 'Dokumen'],
-        ['subprocess', 'Subproses'],
-        ['connector', 'Konektor']
-    ];
+                const shapes = [
+                    ['start', 'Mulai'],
+                    ['end', 'Selesai'],
+                    ['process', 'Proses'],
+                    ['input', 'Input'],
+                    ['output', 'Output'],
+                    ['decision', 'Kondisi'],
+                    ['document', 'Dokumen'],
+                    ['subprocess', 'Subproses'],
+                    ['connector', 'Konektor']
+                ];
 
-    const escapeText = value =>
-        String(value).replace(/[&<>"']/g, ch => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[ch]));
+                const escapeText = value =>
+                    String(value).replace(/[&<>"']/g, ch => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    } [ch]));
 
-    function geometry(node) {
-        return {
-            w: node.type === 'decision' ? 196 :
-               node.type === 'connector' ? 62 : 164,
+                function geometry(node) {
+                    return {
+                        w: node.type === 'decision' ? 196 : node.type === 'connector' ? 62 : 164,
 
-            h: node.type === 'decision' ? 82 :
-               node.type === 'connector' ? 62 : 66
-        };
-    }
+                        h: node.type === 'decision' ? 82 : node.type === 'connector' ? 62 : 66
+                    };
+                }
 
-    // Gambar masing-masing simbol flowchart.
-    function shapeSvg(node) {
+                // Gambar masing-masing simbol flowchart.
+                function shapeSvg(node) {
 
-        const { w, h } = geometry(node);
-        const x = -w / 2;
-        const y = -h / 2;
+                    const {
+                        w,
+                        h
+                    } = geometry(node);
+                    const x = -w / 2;
+                    const y = -h / 2;
 
-        const selectedColor =
-            selected === node.id ? '#2563eb' : '#93c5fd';
+                    const selectedColor =
+                        selected === node.id ? '#2563eb' : '#93c5fd';
 
-        const attrs =
-            `fill="white" stroke="${selectedColor}"
+                    const attrs =
+                        `fill="white" stroke="${selectedColor}"
              stroke-width="${selected === node.id ? 4 : 2.5}"`;
 
-        if (node.type === 'start' || node.type === 'end') {
-            return `<rect x="${x}" y="${y}" width="${w}"
+                    if (node.type === 'start' || node.type === 'end') {
+                        return `<rect x="${x}" y="${y}" width="${w}"
                 height="${h}" rx="33" ${attrs}/>`;
-        }
+                    }
 
-        if (node.type === 'decision') {
-            return `<polygon
+                    if (node.type === 'decision') {
+                        return `<polygon
                 points="0,${y} ${w/2},0 0,${h/2} ${-w/2},0"
                 ${attrs}/>`;
-        }
+                    }
 
-        if (node.type === 'input' || node.type === 'output') {
-            return `<polygon
+                    if (node.type === 'input' || node.type === 'output') {
+                        return `<polygon
                 points="${x+20},${y} ${-x},${y}
                 ${-x-20},${-y} ${x},${-y}"
                 ${attrs}/>`;
-        }
+                    }
 
-        if (node.type === 'connector') {
-            return `<circle r="31" ${attrs}/>`;
-        }
+                    if (node.type === 'connector') {
+                        return `<circle r="31" ${attrs}/>`;
+                    }
 
-        if (node.type === 'document') {
-            return `<path
+                    if (node.type === 'document') {
+                        return `<path
                 d="M${x},${y}H${-x}V${h/2-8}
                    Q40 ${h/2-26} 0 ${h/2-8}
                    T${x} ${h/2-8}Z"
                 ${attrs}/>`;
-        }
+                    }
 
-        if (node.type === 'subprocess') {
-            return `
+                    if (node.type === 'subprocess') {
+                        return `
                 <rect x="${x}" y="${y}" width="${w}"
                     height="${h}" rx="5" ${attrs}/>
                 <path d="M${x+15} ${y}V${-y}
                          M${-x-15} ${y}V${-y}"
                     stroke="#93c5fd" stroke-width="2"/>
             `;
-        }
+                    }
 
-        return `<rect x="${x}" y="${y}"
+                    return `<rect x="${x}" y="${y}"
             width="${w}" height="${h}" rx="5" ${attrs}/>`;
-    }
+                }
 
-    function nodeText(label) {
+                function nodeText(label) {
 
-        const chunks =
-            String(label).match(/.{1,23}(?:\s|$)|.{1,23}/g)
-            || [''];
+                    const chunks =
+                        String(label).match(/.{1,23}(?:\s|$)|.{1,23}/g) || [''];
 
-        const lines = chunks.slice(0, 3).map(s => s.trim());
+                    const lines = chunks.slice(0, 3).map(s => s.trim());
 
-        return lines.map((line, index) =>
-            `<tspan x="0" dy="${index === 0 ? 0 : 18}">
+                    return lines.map((line, index) =>
+                        `<tspan x="0" dy="${index === 0 ? 0 : 18}">
                 ${escapeText(line)}
             </tspan>`
-        ).join('');
-    }
+                    ).join('');
+                }
 
-    // Perbarui diagram dan panah.
-    function render() {
+                // Perbarui diagram dan panah.
+                function render() {
 
-        edgeLayer.innerHTML = graph.edges.map(edge => {
+                    edgeLayer.innerHTML = graph.edges.map(edge => {
 
-            const a = graph.nodes.find(
-                node => node.id === edge.source
-            );
+                        const a = graph.nodes.find(
+                            node => node.id === edge.source
+                        );
 
-            const b = graph.nodes.find(
-                node => node.id === edge.target
-            );
+                        const b = graph.nodes.find(
+                            node => node.id === edge.target
+                        );
 
-            if (!a || !b) return '';
+                        if (!a || !b) return '';
 
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const distance = Math.hypot(dx, dy) || 1;
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const distance = Math.hypot(dx, dy) || 1;
 
-            const x1 = a.x + dx / distance * 38;
-            const y1 = a.y + dy / distance * 38;
-            const x2 = b.x - dx / distance * 50;
-            const y2 = b.y - dy / distance * 40;
+                        const x1 = a.x + dx / distance * 38;
+                        const y1 = a.y + dy / distance * 38;
+                        const x2 = b.x - dx / distance * 50;
+                        const y2 = b.y - dy / distance * 40;
 
-            const mx = (x1 + x2) / 2;
-            const my = (y1 + y2) / 2;
+                        const mx = (x1 + x2) / 2;
+                        const my = (y1 + y2) / 2;
 
-            return `
+                        return `
                 <path d="M${x1} ${y1} L${x2} ${y2}"
                     fill="none" stroke="#60a5fa"
                     stroke-width="3"
@@ -1659,15 +1695,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 </text>
             `;
 
-        }).join('');
+                    }).join('');
 
-        nodeLayer.innerHTML = graph.nodes.map(node => {
+                    nodeLayer.innerHTML = graph.nodes.map(node => {
 
-            const lines = Math.min(
-                3, Math.ceil(String(node.label).length / 23)
-            );
+                        const lines = Math.min(
+                            3, Math.ceil(String(node.label).length / 23)
+                        );
 
-            return `
+                        return `
                 <g data-node="${escapeText(node.id)}"
                    transform="translate(${node.x},${node.y})">
 
@@ -1684,24 +1720,24 @@ document.addEventListener('DOMContentLoaded', function () {
                 </g>
             `;
 
-        }).join('');
+                    }).join('');
 
-        const item = graph.nodes.find(
-            node => node.id === selected
-        );
+                    const item = graph.nodes.find(
+                        node => node.id === selected
+                    );
 
-        if (labelInput.value !== (item?.label || '')) {
-            labelInput.value = item?.label || '';
-        }
+                    if (labelInput.value !== (item?.label || '')) {
+                        labelInput.value = item?.label || '';
+                    }
 
-        labelInput.disabled = !item;
+                    labelInput.disabled = !item;
 
-        saveGraph();
-    }
+                    saveGraph();
+                }
 
-    // Palette bentuk.
-    builder.querySelector('#cb-palette').innerHTML =
-        shapes.map(([type, label]) => `
+                // Palette bentuk.
+                builder.querySelector('#cb-palette').innerHTML =
+                    shapes.map(([type, label]) => `
 
             <button type="button" data-add="${type}"
                 style="display:flex;flex-direction:column;
@@ -1723,233 +1759,233 @@ document.addEventListener('DOMContentLoaded', function () {
 
         `).join('');
 
-    // Menambah bentuk.
-    builder.querySelector('#cb-palette')
-        .addEventListener('click', event => {
+                // Menambah bentuk.
+                builder.querySelector('#cb-palette')
+                    .addEventListener('click', event => {
 
-            const type =
-                event.target.closest('[data-add]')?.dataset.add;
+                        const type =
+                            event.target.closest('[data-add]')?.dataset.add;
 
-            if (!type) return;
+                        if (!type) return;
 
-            const label =
-                shapes.find(shape => shape[0] === type)?.[1]
-                || 'Proses';
+                        const label =
+                            shapes.find(shape => shape[0] === type)?.[1] ||
+                            'Proses';
 
-            const node = {
-                id: uid(),
-                type,
-                label,
-                x: 340 + Math.round(Math.random() * 80 - 40),
-                y: 275 + Math.round(Math.random() * 80 - 40)
-            };
+                        const node = {
+                            id: uid(),
+                            type,
+                            label,
+                            x: 340 + Math.round(Math.random() * 80 - 40),
+                            y: 275 + Math.round(Math.random() * 80 - 40)
+                        };
 
-            graph.nodes.push(node);
+                        graph.nodes.push(node);
 
-            selected = node.id;
+                        selected = node.id;
 
-            render();
+                        render();
 
-            labelInput.focus();
-            labelInput.select();
-        });
+                        labelInput.focus();
+                        labelInput.select();
+                    });
 
-    // Memilih bentuk dan menghubungkan panah.
-    function selectNode(id) {
+                // Memilih bentuk dan menghubungkan panah.
+                function selectNode(id) {
 
-        if (linking) {
+                    if (linking) {
 
-            const alreadyExists = graph.edges.some(edge =>
-                edge.source === linking &&
-                edge.target === id
-            );
+                        const alreadyExists = graph.edges.some(edge =>
+                            edge.source === linking &&
+                            edge.target === id
+                        );
 
-            if (linking !== id && !alreadyExists) {
+                        if (linking !== id && !alreadyExists) {
 
-                graph.edges.push({
-                    source: linking,
-                    target: id,
-                    label: builder.querySelector(
-                        '#cb-edge-label'
-                    ).value
+                            graph.edges.push({
+                                source: linking,
+                                target: id,
+                                label: builder.querySelector(
+                                    '#cb-edge-label'
+                                ).value
+                            });
+
+                        }
+
+                        linking = null;
+
+                        notice.textContent = 'Panah berhasil dibuat.';
+                    }
+
+                    selected = id;
+                    render();
+                }
+
+                function mouseToSvg(event) {
+
+                    const box = svg.getBoundingClientRect();
+
+                    return {
+                        x: (event.clientX - box.left) / box.width * 680,
+                        y: (event.clientY - box.top) / box.height * 555
+                    };
+                }
+
+                // Drag and drop node.
+                svg.addEventListener('pointerdown', event => {
+
+                    const group = event.target.closest('[data-node]');
+
+                    if (!group) return;
+
+                    const id = group.dataset.node;
+
+                    if (linking) {
+                        selectNode(id);
+                        return;
+                    }
+
+                    selectNode(id);
+
+                    const item = graph.nodes.find(
+                        node => node.id === id
+                    );
+
+                    const pointer = mouseToSvg(event);
+
+                    if (!item) return;
+
+                    dragging = {
+                        id,
+                        dx: pointer.x - item.x,
+                        dy: pointer.y - item.y
+                    };
+
+                    svg.setPointerCapture(event.pointerId);
                 });
 
-            }
+                svg.addEventListener('pointermove', event => {
 
-            linking = null;
+                    if (!dragging) return;
 
-            notice.textContent = 'Panah berhasil dibuat.';
-        }
+                    const item = graph.nodes.find(
+                        node => node.id === dragging.id
+                    );
 
-        selected = id;
-        render();
-    }
+                    if (!item) return;
 
-    function mouseToSvg(event) {
+                    const pointer = mouseToSvg(event);
 
-        const box = svg.getBoundingClientRect();
+                    item.x = Math.max(
+                        55,
+                        Math.min(625, Math.round(pointer.x - dragging.dx))
+                    );
 
-        return {
-            x: (event.clientX - box.left) / box.width * 680,
-            y: (event.clientY - box.top) / box.height * 555
-        };
-    }
+                    item.y = Math.max(
+                        45,
+                        Math.min(515, Math.round(pointer.y - dragging.dy))
+                    );
 
-    // Drag and drop node.
-    svg.addEventListener('pointerdown', event => {
+                    render();
+                });
 
-        const group = event.target.closest('[data-node]');
+                svg.addEventListener('pointerup', () => {
+                    dragging = null;
+                });
 
-        if (!group) return;
+                svg.addEventListener('pointercancel', () => {
+                    dragging = null;
+                });
 
-        const id = group.dataset.node;
+                // Mengubah teks node.
+                labelInput.addEventListener('input', () => {
 
-        if (linking) {
-            selectNode(id);
-            return;
-        }
+                    const item = graph.nodes.find(
+                        node => node.id === selected
+                    );
 
-        selectNode(id);
+                    if (!item) return;
 
-        const item = graph.nodes.find(
-            node => node.id === id
-        );
+                    item.label = labelInput.value;
+                    render();
+                });
 
-        const pointer = mouseToSvg(event);
+                // Menghapus node.
+                builder.querySelector('#cb-delete')
+                    .addEventListener('click', () => {
 
-        if (!item) return;
+                        graph.nodes = graph.nodes.filter(
+                            node => node.id !== selected
+                        );
 
-        dragging = {
-            id,
-            dx: pointer.x - item.x,
-            dy: pointer.y - item.y
-        };
+                        graph.edges = graph.edges.filter(
+                            edge =>
+                            edge.source !== selected &&
+                            edge.target !== selected
+                        );
 
-        svg.setPointerCapture(event.pointerId);
-    });
+                        selected = graph.nodes[0]?.id || null;
 
-    svg.addEventListener('pointermove', event => {
+                        render();
+                    });
 
-        if (!dragging) return;
+                // Memulai pembuatan panah.
+                builder.querySelector('#cb-link')
+                    .addEventListener('click', () => {
 
-        const item = graph.nodes.find(
-            node => node.id === dragging.id
-        );
+                        if (!selected) return;
 
-        if (!item) return;
+                        linking = selected;
 
-        const pointer = mouseToSvg(event);
+                        notice.textContent =
+                            'Sekarang klik bentuk tujuan panah.';
+                    });
 
-        item.x = Math.max(
-            55,
-            Math.min(625, Math.round(pointer.x - dragging.dx))
-        );
+                // Menghapus panah keluar.
+                builder.querySelector('#cb-remove-edge')
+                    .addEventListener('click', () => {
 
-        item.y = Math.max(
-            45,
-            Math.min(515, Math.round(pointer.y - dragging.dy))
-        );
+                        if (!selected) return;
 
-        render();
-    });
+                        graph.edges = graph.edges.filter(
+                            edge => edge.source !== selected
+                        );
 
-    svg.addEventListener('pointerup', () => {
-        dragging = null;
-    });
+                        notice.textContent =
+                            'Panah keluar dari bentuk terpilih dihapus.';
 
-    svg.addEventListener('pointercancel', () => {
-        dragging = null;
-    });
+                        render();
+                    });
 
-    // Mengubah teks node.
-    labelInput.addEventListener('input', () => {
+                // Beralih antara pratinjau lama dan builder.
+                function switchFlow(editing) {
 
-        const item = graph.nodes.find(
-            node => node.id === selected
-        );
+                    oldFlow.style.display = editing ? 'none' : '';
+                    builder.style.display = editing ? '' : 'none';
 
-        if (!item) return;
+                    flowButtons.querySelector('#cb-edit-flow')
+                        .setAttribute('aria-pressed', String(editing));
 
-        item.label = labelInput.value;
-        render();
-    });
+                    flowButtons.querySelector('#cb-preview-flow')
+                        .setAttribute('aria-pressed', String(!editing));
+                }
 
-    // Menghapus node.
-    builder.querySelector('#cb-delete')
-        .addEventListener('click', () => {
+                flowButtons.querySelector('#cb-edit-flow')
+                    .addEventListener('click', () => switchFlow(true));
 
-            graph.nodes = graph.nodes.filter(
-                node => node.id !== selected
-            );
+                flowButtons.querySelector('#cb-preview-flow')
+                    .addEventListener('click', () => switchFlow(false));
 
-            graph.edges = graph.edges.filter(
-                edge =>
-                    edge.source !== selected &&
-                    edge.target !== selected
-            );
+                render();
 
-            selected = graph.nodes[0]?.id || null;
+                // ====================================
+                // PANEL KANAN — CONTOH KODE GURU
+                // ====================================
 
-            render();
-        });
+                const codeControls = document.createElement('div');
+                codeControls.className = 'cb-controls';
 
-    // Memulai pembuatan panah.
-    builder.querySelector('#cb-link')
-        .addEventListener('click', () => {
-
-            if (!selected) return;
-
-            linking = selected;
-
-            notice.textContent =
-                'Sekarang klik bentuk tujuan panah.';
-        });
-
-    // Menghapus panah keluar.
-    builder.querySelector('#cb-remove-edge')
-        .addEventListener('click', () => {
-
-            if (!selected) return;
-
-            graph.edges = graph.edges.filter(
-                edge => edge.source !== selected
-            );
-
-            notice.textContent =
-                'Panah keluar dari bentuk terpilih dihapus.';
-
-            render();
-        });
-
-    // Beralih antara pratinjau lama dan builder.
-    function switchFlow(editing) {
-
-        oldFlow.style.display = editing ? 'none' : '';
-        builder.style.display = editing ? '' : 'none';
-
-        flowButtons.querySelector('#cb-edit-flow')
-            .setAttribute('aria-pressed', String(editing));
-
-        flowButtons.querySelector('#cb-preview-flow')
-            .setAttribute('aria-pressed', String(!editing));
-    }
-
-    flowButtons.querySelector('#cb-edit-flow')
-        .addEventListener('click', () => switchFlow(true));
-
-    flowButtons.querySelector('#cb-preview-flow')
-        .addEventListener('click', () => switchFlow(false));
-
-    render();
-
-    // ====================================
-    // PANEL KANAN — CONTOH KODE GURU
-    // ====================================
-
-    const codeControls = document.createElement('div');
-    codeControls.className = 'cb-controls';
-
-    codeControls.innerHTML = `
+                codeControls.innerHTML = `
         <button type="button" id="cb-guided"
             class="cb-btn" aria-pressed="true">
             ⌨️ Editor Terpandu
@@ -1961,12 +1997,12 @@ document.addEventListener('DOMContentLoaded', function () {
         </button>
     `;
 
-    oldCode.before(codeControls);
+                oldCode.before(codeControls);
 
-    const codePanel = document.createElement('div');
-    codePanel.style.display = 'none';
+                const codePanel = document.createElement('div');
+                codePanel.style.display = 'none';
 
-    codePanel.innerHTML = `
+                codePanel.innerHTML = `
         <div class="cb-darkbar">
             ● ● ● &nbsp; main.py — Contoh Kode Guru
         </div>
@@ -2017,47 +2053,47 @@ document.addEventListener('DOMContentLoaded', function () {
         </p>
     `;
 
-    oldCode.after(codePanel);
+                oldCode.after(codePanel);
 
-    // Isi contoh awal / data yang sudah disimpan.
-    codePanel.querySelector('#cb-example-code').value =
-        savedCode || `bilangan = int(input("Masukkan bilangan: "))
+                // Isi contoh awal / data yang sudah disimpan.
+                codePanel.querySelector('#cb-example-code').value =
+                    savedCode || `bilangan = int(input("Masukkan bilangan: "))
 
 if bilangan % 2 == 0:
     print("Genap")
 else:
     print("Ganjil")`;
 
-    codePanel.querySelector('#cb-starter').value =
-        savedStarter || '';
+                codePanel.querySelector('#cb-starter').value =
+                    savedStarter || '';
 
-    codePanel.querySelector('#cb-show-example').checked =
-        savedShow === true ||
-        savedShow === 1 ||
-        savedShow === '1';
+                codePanel.querySelector('#cb-show-example').checked =
+                    savedShow === true ||
+                    savedShow === 1 ||
+                    savedShow === '1';
 
-    // Ganti mode editor kanan.
-    function switchCode(example) {
+                // Ganti mode editor kanan.
+                function switchCode(example) {
 
-        oldCode.style.display = example ? 'none' : '';
-        codePanel.style.display = example ? '' : 'none';
+                    oldCode.style.display = example ? 'none' : '';
+                    codePanel.style.display = example ? '' : 'none';
 
-        codeControls.querySelector('#cb-guided')
-            .setAttribute('aria-pressed', String(!example));
+                    codeControls.querySelector('#cb-guided')
+                        .setAttribute('aria-pressed', String(!example));
 
-        codeControls.querySelector('#cb-example')
-            .setAttribute('aria-pressed', String(example));
-    }
+                    codeControls.querySelector('#cb-example')
+                        .setAttribute('aria-pressed', String(example));
+                }
 
-    codeControls.querySelector('#cb-guided')
-        .addEventListener('click', () => switchCode(false));
+                codeControls.querySelector('#cb-guided')
+                    .addEventListener('click', () => switchCode(false));
 
-    codeControls.querySelector('#cb-example')
-        .addEventListener('click', () => switchCode(true));
+                codeControls.querySelector('#cb-example')
+                    .addEventListener('click', () => switchCode(true));
 
-    form.addEventListener('submit', saveGraph);
+                form.addEventListener('submit', saveGraph);
 
-});
-}
-</script>
+            });
+        }
+    </script>
 @endpush

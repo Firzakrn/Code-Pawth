@@ -16,7 +16,6 @@
     $userEmail = $user->email;
 
     // Data khusus Murid (diambil langsung dari progres riil database tanpa menambah tabel)
-    $currentJenjang = strtoupper($user->jenjang ?? session('jenjang', 'SMP'));
     $studentStats = !$isGuru ? \App\Services\StudentProfileStats::forStudent($user) : null;
     $totalBintang = (int) ($studentStats['total_stars'] ?? 0);
     $totalBintangMax = (int) ($studentStats['max_stars'] ?? 0);
@@ -119,8 +118,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
             <!-- =================================================================
-                     KOLOM KIRI (5/12): KARTU PROFIL & STATISTIK SESUAI ROLE
-                ================================================================== -->
+                                 KOLOM KIRI (5/12): KARTU PROFIL & STATISTIK SESUAI ROLE
+                            ================================================================== -->
             <div class="lg:col-span-5 flex flex-col gap-4">
 
                 <!-- Kartu Identitas & Icon Profil -->
@@ -194,10 +193,6 @@
                                 {{ $isGuru ? 'Peran: Pengajar (Guru)' : 'Peran: Siswa (Murid)' }}
                             </span>
                             @if (!$isGuru)
-                                <span id="display-profile-jenjang-badge"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-xs font-extrabold">
-                                    Jenjang: {{ $currentJenjang }}
-                                </span>
                             @endif
                         </div>
                     </div>
@@ -205,8 +200,8 @@
 
                 @if ($isGuru)
                     <!-- =========================================================
-                             STATISTIK KHUSUS GURU
-                        ========================================================== -->
+                                         STATISTIK KHUSUS GURU
+                                    ========================================================== -->
                     <div
                         class="bg-white/95 backdrop-blur-xs rounded-3xl border-2 border-white shadow-soft-card p-5 space-y-4">
                         <div class="flex items-center justify-between">
@@ -267,8 +262,8 @@
                     </div>
                 @else
                     <!-- =========================================================
-                             STATISTIK & KELAS DEMO KHUSUS MURID
-                        ========================================================== -->
+                                         STATISTIK & KELAS DEMO KHUSUS MURID
+                                    ========================================================== -->
                     <div
                         class="bg-white/95 backdrop-blur-xs rounded-3xl border-2 border-white shadow-soft-card p-5 space-y-4">
                         <div class="flex items-center justify-between">
@@ -361,7 +356,8 @@
                                     <div
                                         class="rounded-2xl bg-blue-50/70 border border-blue-100 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                                         <div class="min-w-0">
-                                            <div class="text-xs font-extrabold text-slate-900 truncate">{{ $cls->name }}</div>
+                                            <div class="text-xs font-extrabold text-slate-900 truncate">
+                                                {{ $cls->name }}</div>
                                             <div class="text-[11px] text-slate-500 leading-snug">
                                                 Guru: {{ $cls->teacher->name ?? 'Tim CodePawth' }} • Kode:
                                                 <span class="font-bold text-blue-700">{{ $cls->join_code ?: '-' }}</span>
@@ -373,7 +369,8 @@
                                         <span
                                             class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold shrink-0 {{ $completionBadgeClass }}">
                                             @if ($hasLevels)
-                                                {{ $card['completed_levels'] }}/{{ $card['total_levels'] }} Level • {{ $card['percent'] }}%
+                                                {{ $card['completed_levels'] }}/{{ $card['total_levels'] }} Level •
+                                                {{ $card['percent'] }}%
                                             @else
                                                 Belum Ada Level
                                             @endif
@@ -393,7 +390,8 @@
                                             Kelas Demo CodePawth
                                         </h4>
                                         <div class="text-[11px] font-bold text-blue-700 mt-0.5">
-                                            {{ $studentStats['demo_completed_levels'] }}/{{ $studentStats['demo_total_levels'] }} Level Tuntas • {{ $studentStats['demo_percent'] }}%
+                                            {{ $studentStats['demo_completed_levels'] }}/{{ $studentStats['demo_total_levels'] }}
+                                            Level Tuntas • {{ $studentStats['demo_percent'] }}%
                                         </div>
                                     </div>
                                     <button type="button" onclick="copyDemoCode('{{ $demoClassCode }}')"
@@ -418,8 +416,8 @@
             </div>
 
             <!-- =================================================================
-                     KOLOM KANAN (7/12): FORM PENGATURAN PROFIL, LOGOUT & HAPUS AKUN
-                ================================================================== -->
+                                 KOLOM KANAN (7/12): FORM PENGATURAN PROFIL, LOGOUT & HAPUS AKUN
+                            ================================================================== -->
             <div class="lg:col-span-7 flex flex-col gap-4">
 
                 <!-- Kartu 1: Edit Informasi Akun -->
@@ -491,22 +489,6 @@
                         </div>
 
                         @if (!$isGuru)
-                            <!-- Pilihan Kelas Sekarang (Khusus Murid) -->
-                            <div class="space-y-1.5">
-                                <label for="input-user-jenjang" class="block text-xs font-extrabold text-slate-700">
-                                    Jenjang Belajar Sekarang
-                                </label>
-                                <select id="input-user-jenjang" name="jenjang"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
-                                    <option value="SD" {{ $currentJenjang === 'SD' ? 'selected' : '' }}>SD — Dasar
-                                        Berpikir Komputasional</option>
-                                    <option value="SMP" {{ $currentJenjang === 'SMP' ? 'selected' : '' }}>SMP — Logika
-                                        Flowchart & Pemrograman</option>
-                                    <option value="SMA" {{ $currentJenjang === 'SMA' ? 'selected' : '' }}>SMA —
-                                        Algoritma &
-                                        Percabangan Python</option>
-                                </select>
-                            </div>
                         @else
                             <!-- Info Peran Guru (Read-only) -->
                             <div

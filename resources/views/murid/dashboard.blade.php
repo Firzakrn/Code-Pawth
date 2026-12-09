@@ -8,16 +8,14 @@
         $user = auth()->user();
         $userName = $user->name ?? 'Siswa CodePawth';
         $firstName = explode(' ', trim($userName))[0];
-        $currentJenjang = strtoupper($user->jenjang ?? session('jenjang', 'SMP'));
-        $totalBintang = (int) ($user->total_bintang ?? 18);
         $joinedClasses = $classes ?? collect();
     @endphp
 
     <div class="relative w-full min-h-full overflow-x-hidden">
 
         <!-- =====================================================================
-                             DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
-                        ====================================================================== -->
+                                                                 DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
+                                                            ====================================================================== -->
         <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
             <!-- Blob Besar Pastel -->
             <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-200/45 blur-3xl"></div>
@@ -76,8 +74,8 @@
         </div>
 
         <!-- =====================================================================
-                             KONTEN UTAMA DASHBOARD SISWA
-                        ====================================================================== -->
+                                                                 KONTEN UTAMA DASHBOARD SISWA
+                                                            ====================================================================== -->
         <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-6 space-y-6">
 
             {{-- NOTIFIKASI SUKSES / ERROR VALIDASI --}}
@@ -154,8 +152,8 @@
                     </h1>
 
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
-                        Mau belajar sendiri atau bersama guru? Kamu bebas memilih keduanya! Eksplorasi peta level interaktif
-                        atau masukkan kode kelas dari gurumu.
+                        Mau belajar sendiri atau bersama guru? Kamu bebas memilih keduanya!
+                        <br>Eksplore peta codepawth atau masukkan kode kelas dari gurumu.
                     </p>
 
                     <!-- Badges Ringkasan Cepat Siswa -->
@@ -176,7 +174,7 @@
                                 <path
                                     d="M11.7 2.805a.75.75 0 01.6 0A60.65 60.65 0 0122.83 8.72a.75.75 0 01-.231 1.337 49.949 49.949 0 00-9.902 3.912l-.003.002-.34.18a.75.75 0 01-.707 0A50.009 50.009 0 007.5 12.174v-.224c0-.131.067-.248.172-.311a54.614 54.614 0 014.653-2.52.75.75 0 00-.65-1.352 56.129 56.129 0 00-4.78 2.589 1.858 1.858 0 00-.859 1.228 49.803 49.803 0 00-4.634-1.527.75.75 0 01-.231-1.337A60.653 60.653 0 0111.7 2.805z" />
                             </svg>
-                            <span>Jenjang {{ $currentJenjang }}</span>
+                            <span>Level {{ $studentLevel }}</span>
                         </span>
 
                         <span
@@ -245,8 +243,7 @@
                             </h2>
 
                             <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                                Cari dan pilih materi pemrograman yang ingin kamu pelajari. Tidak memerlukan kode kelas dari
-                                guru—langsung selesaikan tantangan dan kumpulkan bintang!
+                                Tak usah tunggu guru untuk level-up. Ayo selesaikan pawth yang sudah kubuat!
                             </p>
                         </div>
 
@@ -306,7 +303,7 @@
                             </h2>
 
                             <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                                Kalau guru memberikan kode kelas, kamu bisa memasukkannya di sini. Bagian ini tidak wajib.
+                                Kalau guru memberikan kode kelas, kamu bisa memasukkannya di sini.
                             </p>
                         </div>
 

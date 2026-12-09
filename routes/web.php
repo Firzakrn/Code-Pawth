@@ -88,7 +88,15 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(EnsureRole::class . ':murid')->prefix('murid')->name('murid.')->group(function () {
 
-        Route::get('/dashboard', fn () => view('murid.dashboard', ['classes' => auth()->user()->joinedClasses()->with('teacher')->get()]))->name('dashboard');
+        Route::get('/dashboard', function () {
+            $studentStats = \App\Services\StudentProfileStats::forStudent(auth()->user());
+
+            return view('murid.dashboard', [
+                'classes' => $studentStats['joined_classes'],
+                'totalBintang' => $studentStats['total_stars'],
+                'studentLevel' => $studentStats['student_level'],
+            ]);
+        })->name('dashboard');
 
         Route::redirect('/modul', '/level-view')->name('modul');
         Route::redirect('/belajar-mandiri', '/level-view')->name('mandiri');

@@ -2,10 +2,9 @@
 @section('title', 'Rekap Nilai Siswa — CodePawth')
 @section('content')
     <div class="relative w-full min-h-full overflow-x-hidden">
-
         <!-- =====================================================================
-                 DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
-            ====================================================================== -->
+                         DEKORASI BACKGROUND (BLOB, AWAN, PAW KUCING BESAR, & BINTANG)
+                    ====================================================================== -->
         <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
             <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-200/45 blur-3xl"></div>
             <div class="absolute top-16 right-1/4 w-[28rem] h-[28rem] rounded-full bg-white/65 blur-2xl"></div>
@@ -54,8 +53,8 @@
         </div>
 
         <!-- =====================================================================
-                 KONTEN UTAMA REKAP NILAI
-            ====================================================================== -->
+                         KONTEN UTAMA REKAP NILAI
+                    ====================================================================== -->
         <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-6 space-y-6">
 
             {{-- BREADCRUMB --}}
@@ -106,7 +105,7 @@
                                 d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span>FITUR EKSKLUSIF GURU</span>
+                        <span>LIHAT NILAI SISWA</span>
                     </div>
 
                     <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -114,11 +113,12 @@
                     </h1>
 
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
-                        Pantau perkembangan belajar, nilai rata-rata, dan ketuntasan siswa berdasarkan kelas dan level pembelajaran.
+                        Pantau perkembangan belajar, nilai rata-rata, dan ketuntasan siswa berdasarkan kelas dan level
+                        pembelajaran.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3 pt-2">
-                        <a href="{{ route('guru.rekap-nilai', ['class_id'=>$classId,'format'=>'csv']) }}"
+                        <a href="{{ route('guru.rekap-nilai', ['class_id' => $classId, 'format' => 'csv']) }}"
                             class="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 shadow-soft-blue transition-all cursor-pointer">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3"
                                 viewBox="0 0 24 24">
@@ -219,11 +219,17 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('guru.rekap-nilai') }}" class="bg-white/95 rounded-3xl border border-white shadow-soft-card p-4 flex flex-wrap items-center gap-3">
+            <form method="GET" action="{{ route('guru.rekap-nilai') }}"
+                class="bg-white/95 rounded-3xl border border-white shadow-soft-card p-4 flex flex-wrap items-center gap-3">
                 <label for="class-filter" class="text-sm font-bold text-slate-700">Filter Kelas</label>
-                <select id="class-filter" name="class_id" class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm" onchange="this.form.submit()">
+                <select id="class-filter" name="class_id"
+                    class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm"
+                    onchange="this.form.submit()">
                     <option value="">Semua Kelas</option>
-                    @foreach($classes as $class)<option value="{{ $class->id }}" @selected((string)$classId===(string)$class->id)>{{ $class->name }} · {{ $class->level }}</option>@endforeach
+                    @foreach ($classes as $class)
+                        <option value="{{ $class->id }}" @selected((string) $classId === (string) $class->id)>{{ $class->name }} ·
+                            {{ $class->level }}</option>
+                    @endforeach
                 </select>
                 <button type="submit" class="text-blue-600 font-bold text-sm">Terapkan</button>
             </form>
@@ -231,39 +237,95 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <img src="{{ asset('images/guru_grade.png') }}" class="w-12 h-12 object-contain" alt="">
-                        <div><h2 class="text-xl font-extrabold text-blue-900">Daftar Capaian Kelas</h2><p class="text-sm text-slate-500 mt-1">Lihat progres dan nilai per level. Klik Detail untuk melihat daftar nilai siswa.</p></div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-blue-900">Daftar Capaian Kelas</h2>
+                            <p class="text-sm text-slate-500 mt-1">Lihat progres dan nilai per level. Klik Detail untuk
+                                melihat daftar nilai siswa.</p>
+                        </div>
                     </div>
-                    <span class="rounded-full bg-blue-50 border border-blue-100 px-4 py-2 text-xs font-bold text-blue-700">Menampilkan {{ $rows->count() }} level</span>
+                    <span
+                        class="rounded-full bg-blue-50 border border-blue-100 px-4 py-2 text-xs font-bold text-blue-700">Menampilkan
+                        {{ $rows->count() }} level</span>
                 </div>
                 <div class="overflow-x-auto rounded-2xl border border-slate-100">
                     <table class="w-full text-sm text-left">
-                        <thead class="bg-blue-50 text-slate-600"><tr>@foreach(['Level','Kelas','Evaluasi','Progres','Skor','Status','Aksi'] as $heading)<th scope="col" class="px-4 py-4 whitespace-nowrap text-xs font-extrabold uppercase tracking-wide">{{ $heading }}</th>@endforeach</tr></thead>
-                        <tbody>
-                        @forelse($rows as $r)
-                            @php
-                                $statusStyle = match($r['report_status']) {
-                                    'Tuntas' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                                    'Perlu Bimbingan' => 'bg-amber-50 text-amber-700 border-amber-100',
-                                    'Menunggu koreksi', 'Menunggu nilai' => 'bg-amber-50 text-amber-700 border-amber-100',
-                                    'Sedang berjalan' => 'bg-blue-50 text-blue-700 border-blue-100',
-                                    default => 'bg-slate-50 text-slate-600 border-slate-200',
-                                };
-                                $templateLabels = ['matching'=>'Mencocokkan Pasangan','code_choice'=>'Quiz Pemrograman','flowchart'=>'Flowchart + Preview Kode','coding_blocks'=>'Coding Blocks'];
-                            @endphp
-                            <tr class="border-t border-slate-100 odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/40">
-                                <td class="px-4 py-5"><strong class="block text-slate-900 whitespace-nowrap">Level {{ $r['level']->position }}</strong><span class="block text-xs text-slate-500 mt-1">{{ $r['level']->title }}</span></td>
-                                <td class="px-4 py-5"><span class="inline-block rounded-full bg-slate-100 px-3 py-1.5 font-bold text-slate-700">{{ $r['class']->name }} <span class="text-blue-600 text-xs whitespace-nowrap">· {{ $r['class']->level }}</span></span></td>
-                                <td class="px-4 py-5 min-w-[155px]">@forelse($r['evaluations'] as $evaluation)<div class="mb-1"><strong class="block text-slate-900">{{ $evaluation->title }}</strong><span class="text-blue-600 text-xs">{{ $templateLabels[$evaluation->template] ?? $evaluation->template }}</span></div>@empty<span class="text-slate-500">Materi saja</span>@endforelse</td>
-                                <td class="px-4 py-5 min-w-[115px]"><strong class="text-slate-700">{{ $r['submission_percent'] }}%</strong><div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2" role="progressbar" aria-label="Progres siswa" aria-valuenow="{{ $r['submission_percent'] }}" aria-valuemin="0" aria-valuemax="100"><div class="h-full bg-blue-600 rounded-full" style="width:{{ $r['submission_percent'] }}%"></div></div><span class="block text-xs text-slate-500 mt-1">{{ $r['submitted'] }}/{{ $r['students']->count() }} siswa</span></td>
-                                <td class="px-4 py-5"><span class="inline-block rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-1 font-extrabold">{{ $r['average'] ?? '—' }}</span></td>
-                                <td class="px-4 py-5"><span class="inline-block rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap {{ $statusStyle }}">● {{ $r['report_status'] }}</span></td>
-                                <td class="px-4 py-5"><a href="{{ route('guru.rekap-nilai.level', ['class'=>$r['class']->id,'level'=>$r['level']->id]) }}" class="inline-flex rounded-full bg-blue-50 border border-blue-100 px-4 py-2 text-blue-700 font-bold whitespace-nowrap hover:bg-blue-100">Detail ›</a></td>
+                        <thead class="bg-blue-50 text-slate-600">
+                            <tr>
+                                @foreach (['Level', 'Kelas', 'Evaluasi', 'Progres', 'Skor', 'Status', 'Aksi'] as $heading)
+                                    <th scope="col"
+                                        class="px-4 py-4 whitespace-nowrap text-xs font-extrabold uppercase tracking-wide">
+                                        {{ $heading }}</th>
+                                @endforeach
                             </tr>
-                        @empty<tr><td colspan="7" class="p-8 text-center text-slate-500">Belum ada level terbit.</td></tr>@endforelse
+                        </thead>
+                        <tbody>
+                            @forelse($rows as $r)
+                                @php
+                                    $statusStyle = match ($r['report_status']) {
+                                        'Tuntas' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                                        'Perlu Bimbingan' => 'bg-amber-50 text-amber-700 border-amber-100',
+                                        'Menunggu koreksi',
+                                        'Menunggu nilai'
+                                            => 'bg-amber-50 text-amber-700 border-amber-100',
+                                        'Sedang berjalan' => 'bg-blue-50 text-blue-700 border-blue-100',
+                                        default => 'bg-slate-50 text-slate-600 border-slate-200',
+                                    };
+                                    $templateLabels = [
+                                        'matching' => 'Mencocokkan Pasangan',
+                                        'code_choice' => 'Quiz Pemrograman',
+                                        'flowchart' => 'Flowchart + Preview Kode',
+                                        'coding_blocks' => 'Coding Blocks',
+                                    ];
+                                @endphp
+                                <tr class="border-t border-slate-100 odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/40">
+                                    <td class="px-4 py-5"><strong class="block text-slate-900 whitespace-nowrap">Level
+                                            {{ $r['level']->position }}</strong><span
+                                            class="block text-xs text-slate-500 mt-1">{{ $r['level']->title }}</span></td>
+                                    <td class="px-4 py-5"><span
+                                            class="inline-block rounded-full bg-slate-100 px-3 py-1.5 font-bold text-slate-700">{{ $r['class']->name }}
+                                            <span class="text-blue-600 text-xs whitespace-nowrap">·
+                                                {{ $r['class']->level }}</span></span></td>
+                                    <td class="px-4 py-5 min-w-[155px]">
+                                        @forelse($r['evaluations'] as $evaluation)
+                                            <div class="mb-1"><strong
+                                                    class="block text-slate-900">{{ $evaluation->title }}</strong><span
+                                                    class="text-blue-600 text-xs">{{ $templateLabels[$evaluation->template] ?? $evaluation->template }}</span>
+                                        </div>@empty<span class="text-slate-500">Materi saja</span>
+                                        @endforelse
+                                    </td>
+                                    <td class="px-4 py-5 min-w-[115px]"><strong
+                                            class="text-slate-700">{{ $r['submission_percent'] }}%</strong>
+                                        <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2"
+                                            role="progressbar" aria-label="Progres siswa"
+                                            aria-valuenow="{{ $r['submission_percent'] }}" aria-valuemin="0"
+                                            aria-valuemax="100">
+                                            <div class="h-full bg-blue-600 rounded-full"
+                                                style="width:{{ $r['submission_percent'] }}%"></div>
+                                        </div><span
+                                            class="block text-xs text-slate-500 mt-1">{{ $r['submitted'] }}/{{ $r['students']->count() }}
+                                            siswa</span>
+                                    </td>
+                                    <td class="px-4 py-5"><span
+                                            class="inline-block rounded-full bg-blue-50 border border-blue-100 text-blue-700 px-3 py-1 font-extrabold">{{ $r['average'] ?? '—' }}</span>
+                                    </td>
+                                    <td class="px-4 py-5"><span
+                                            class="inline-block rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap {{ $statusStyle }}">●
+                                            {{ $r['report_status'] }}</span></td>
+                                    <td class="px-4 py-5"><a
+                                            href="{{ route('guru.rekap-nilai.level', ['class' => $r['class']->id, 'level' => $r['level']->id]) }}"
+                                            class="inline-flex rounded-full bg-blue-50 border border-blue-100 px-4 py-2 text-blue-700 font-bold whitespace-nowrap hover:bg-blue-100">Detail
+                                            ›</a></td>
+                                </tr>
+                            @empty<tr>
+                                    <td colspan="7" class="p-8 text-center text-slate-500">Belum ada level terbit.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
-                <p class="text-xs text-slate-500">Progres berdasarkan pengumpulan evaluasi (atau penyelesaian materi untuk level tanpa evaluasi). Skor memakai nilai terbaik yang sudah dinilai. Status rekap menggunakan ambang 75; kelulusan level siswa tetap mengikuti pengaturan guru.</p>
+                <p class="text-xs text-slate-500">Progres berdasarkan pengumpulan evaluasi (atau penyelesaian materi untuk
+                    level tanpa evaluasi). Skor memakai nilai terbaik yang sudah dinilai. Status rekap menggunakan ambang
+                    75; kelulusan level siswa tetap mengikuti pengaturan guru.</p>
             </section>
         </div>
     </div>
