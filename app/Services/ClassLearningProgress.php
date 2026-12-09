@@ -50,6 +50,29 @@ class ClassLearningProgress
         return $level;
     }
 
+    // Hanya dipanggil setelah level saat ini tuntas. Ikuti urutan level kelas,
+    // bukan ID evaluasi atau nomor level + 1. Lewati level tanpa konten terbit.
+    public static function nextLevelUrl(LearningLevel $level, int $userId): ?string
+    {
+        $following = LearningLevel::where('learning_class_id', $level->learning_class_id)
+            ->where('teacher_id', $level->teacher_id)->where('position', '>', $level->position)
+            ->orderBy('position')->get();
+        $map = route('murid.peta-level', ['class_id'=>$level->learning_class_id]);
+        foreach ($following as $next) {
+            [$materials, $evaluations] = self::contents($next);
+            if ($materials->isEmpty() && $evaluations->isEmpty()) continue;
+            $state = self::state($materials, $evaluations, $userId);
+            if (!$state['completed']) {
+                $url = self::nextUrl($next, $userId);
+                return $url === $map ? null : $url;
+            }
+            if ($material = $materials->first()) return route('materi.kelas.show', $material);
+            $evaluation = $evaluations->first(fn($item) => in_array($item->template, ['matching','code_choice','flowchart'], true));
+            return $evaluation ? route('evaluasi.kelas.show', $evaluation) : null;
+        }
+        return null;
+    }
+
     public static function nextUrl(LearningLevel $level, int $userId): string
     {
         [$materials,$evaluations] = self::contents($level);

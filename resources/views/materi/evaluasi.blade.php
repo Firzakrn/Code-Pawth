@@ -220,7 +220,7 @@
     <div id="eval-result-modal"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
         <div
-            class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center space-y-4">
+            class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center space-y-4 max-h-[90vh] overflow-y-auto">
             <img id="modal-result-mascot" src="{{ asset('images/mascot_happy.png') }}" alt="Maskot Hasil"
                 class="w-24 h-24 mx-auto object-contain">
 
@@ -252,19 +252,7 @@
                 </div>
             </div>
 
-            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-                <button type="button" onclick="closeResultModal(); resetMatches();"
-                    class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
-                    Ulangi Evaluasi
-                </button>
-                <a id="modal-continue-btn" href="{{ url('/level-view') }}"
-                    class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-soft-blue transition-all inline-flex items-center justify-center gap-1.5">
-                    <span>Lanjut ke Peta Level</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </a>
-            </div>
+            @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl ?? url('/level-view'),'backLabel'=>(($teacherEvaluation ?? null)?->visibility === 'public')?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
         </div>
     </div>
 @endsection
@@ -559,7 +547,8 @@
                 try {savedClass=await window.CLASS_LEARNING.post(window.CLASS_LEARNING.evaluationUrl,{answers:matches});score=savedClass.score;}
                 catch(error){isChecked=false;updateProgressUI();alert(error.message);return;}
             }
-            const stars = savedClass ? savedClass.stars : (score === 100 ? 3 : (score >= passingScore ? 2 : (score >= 50 ? 1 : 0)));
+            const passed = savedClass ? savedClass.passed : score >= passingScore;
+            const stars = !passed ? (score >= 50 ? 1 : 0) : savedClass ? savedClass.stars : (score === 100 ? 3 : 2);
 
             document.getElementById('ev-score-display').textContent = score;
             renderColumns();
@@ -574,9 +563,9 @@
 
             let progressNotice = '';
 
-            if (score >= passingScore) {
+            if (passed) {
                 if (isClassEvaluation) {
-                    progressNotice = savedClass ? (savedClass.completed ? `Level tuntas! ${savedClass.stars} bintang berhasil disimpan.` : 'Nilai tersimpan. Lanjutkan tahapan yang belum selesai.') : 'Pratinjau guru — nilai tidak disimpan.';
+                    progressNotice = savedClass ? (window.MATERI_CTX.publicLearning ? 'Nilai berhasil disimpan ke riwayat belajarmu.' : savedClass.completed ? `Level tuntas! ${savedClass.stars} bintang berhasil disimpan.` : 'Nilai tersimpan. Lanjutkan tahapan yang belum selesai.') : 'Pratinjau guru — nilai tidak disimpan.';
                 } else {
                 try {
                     const saveMode = await saveLevelCompletion(jenjang, levelId, score, stars);
@@ -601,14 +590,14 @@
             } else {
                 if (modalMascotImg) modalMascotImg.src = "{{ asset('images/mascot_angry.png') }}";
                 document.getElementById('modal-result-title').textContent = isTimeout ? 'Waktu Habis!' :
-                    'Hampir Berhasil!';
+                    'Upss, Kamu Belum Lulus!';
                 document.getElementById('modal-result-desc').textContent =
                     `Raih skor minimal ${passingScore} untuk lulus. Yuk coba cocokkan lagi!`;
                 if (mascotSpeech) mascotSpeech.textContent = 'Jangan menyerah, ayo coba cocokkan lagi!';
             }
 
             if (
-                score >= passingScore &&
+                passed &&
                 !isClassEvaluation &&
                 window.MATERI_CTX.isDemoPreview &&
                 !window.MATERI_CTX.canSaveProgress
@@ -616,10 +605,11 @@
                 document.getElementById('demo-progress-login')?.classList.remove('hidden');
             }
 
-            if(savedClass){const c=document.getElementById('modal-continue-btn');if(c)c.href=savedClass.next_url; if(!savedClass.passed)document.getElementById('modal-result-desc').textContent+=' Nilai sudah tersimpan.';}
+            if(savedClass && !savedClass.passed)document.getElementById('modal-result-desc').textContent+=' Nilai sudah tersimpan.';
             const modal = document.getElementById('eval-result-modal');
+            const focus=window.configureLearningResult(modal,savedClass ?? {passed,pending:false},()=>{closeResultModal(); resetMatches();});
             modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            modal.classList.add('flex');focus.focus();
         }
 
         async function saveLevelCompletion(jenjangName, lvlId, score, stars) {
@@ -765,14 +755,8 @@
                 target.searchParams.set('level', levelId);
             }
 
-            const continueBtn = document.getElementById('modal-continue-btn');
-            if (continueBtn) {
-                continueBtn.href = target.toString();
-                if (isClassEvaluation) {
-                    const label = continueBtn.querySelector('span');
-                    if (label) label.textContent = 'Kembali ke Peta / Dashboard';
-                }
-            }
+            const back = document.querySelector('#eval-result-modal [data-result-back]');
+            if (back) back.href = target.toString();
 
             if (isClassEvaluation) {
                 const backLink = document.getElementById('materi-back-map');

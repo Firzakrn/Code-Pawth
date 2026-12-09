@@ -506,6 +506,18 @@
 
     </main>
 
+    @if(auth()->user()?->role === 'murid' && $kelasMaterial)
+        <div id="material-result-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="material-result-title">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 max-h-[90vh] overflow-y-auto">
+                <img src="{{ asset('images/mascot_happy.png') }}" alt="" class="w-24 h-24 mx-auto object-contain">
+                <div id="material-result-stars" class="text-3xl text-amber-400"></div>
+                <h3 id="material-result-title" class="text-xl font-extrabold text-slate-900">Materi Selesai!</h3>
+                <p id="material-result-description" class="text-sm text-slate-600"></p>
+                @include('materi.result-navigation', ['backUrl'=>$kelasBackUrl,'backLabel'=>$isPublicLearning?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level','retryLabel'=>'Ulangi Materi'])
+            </div>
+        </div>
+    @endif
+
     <!-- =========================================================================
                                          INISIALISASI GLOBAL CONTEXT, DATA & TOGGLE HEADER
                                     ========================================================================== -->
@@ -539,6 +551,44 @@
             codingUrl: @json(url('/materi/coding') . '?' . $materiQuery)
         };
 
+        // Navigasi hasil seragam. URL kelanjutan berasal dari respons server.
+        window.configureLearningResult = function(modal, result, retry, isMaterial = false) {
+            const nav = modal.querySelector('[data-result-navigation]');
+            const next = nav.querySelector('[data-result-next]');
+            const back = nav.querySelector('[data-result-back]');
+            const repeat = nav.querySelector('[data-result-retry]');
+            const dashboard = nav.querySelector('[data-result-dashboard]');
+            const review = modal.querySelector('#quiz-review-btn');
+            // Hasil percobaan ini, bukan nilai terbaik dari percobaan sebelumnya.
+            const failed = !isMaterial && result?.passed === false && !result.pending;
+            if (dashboard) dashboard.hidden = failed;
+            if (review) { review.hidden = failed; review.style.display = failed ? 'none' : ''; }
+            repeat.classList.toggle('bg-blue-600', failed);
+            repeat.classList.toggle('hover:bg-blue-700', failed);
+            repeat.classList.toggle('text-white', failed);
+            repeat.classList.toggle('bg-blue-50', !failed);
+            repeat.classList.toggle('hover:bg-blue-100', !failed);
+            repeat.classList.toggle('text-blue-700', !failed);
+            const ctx = window.MATERI_CTX;
+            let url = null, label = '';
+            if (result && !result.pending && !failed) {
+                if (!ctx.publicLearning && result.completed && Number(result.stars) >= 2 && (isMaterial || result.passed) && result.next_level_url) {
+                    url = result.next_level_url; label = 'Lanjut ke Level Berikutnya →';
+                } else if (isMaterial && result.next_activity_url) {
+                    url = result.next_activity_url; label = (result.next_activity_label || 'Lanjut Belajar') + ' →';
+                } else if (!isMaterial && !ctx.publicLearning && result.passed && !result.completed && result.next_url && new URL(result.next_url, location.origin).href !== new URL(back.href, location.origin).href) {
+                    url = result.next_url; label = 'Lanjutkan Pembelajaran →';
+                } else if (ctx.publicLearning && !result.next_activity_url && result.next_url) {
+                    url = result.next_url; label = 'Lihat Riwayat Belajar →';
+                }
+            }
+            next.hidden = !url; next.style.display = url ? 'block' : 'none';
+            if (url) { next.href = url; next.textContent = label; }
+            else { next.removeAttribute('href'); next.textContent = ''; }
+            repeat.onclick = retry;
+            return url ? next : repeat;
+        };
+
         // Progres kelas guru hanya disimpan untuk akun murid, bukan pratinjau.
         window.CLASS_LEARNING = {
             materialUrl: {{ \Illuminate\Support\Js::from(auth()->user()?->role === 'murid' && $kelasMaterial ? route('materi.kelas.complete', $kelasMaterial) : null) }},
@@ -556,7 +606,24 @@
                 link.addEventListener('click',async e=>{
                     e.preventDefault(); if(busy || !allowed())return;
                     busy=true; link.setAttribute('aria-busy','true');
-                    try {const result=await this.post(this.materialUrl); location.assign(result.next_url);}
+                    try {
+                        const result=await this.post(this.materialUrl);
+                        // Masih ada aktivitas pada level yang sama: simpan lalu langsung lanjut.
+                        // Popup ketuntasan hanya untuk akhir rangkaian pembelajaran.
+                        if (result.next_activity_url) {
+                            location.assign(result.next_activity_url);
+                            return;
+                        }
+                        const modal=document.getElementById('material-result-modal');
+                        if (!modal) {location.assign(result.next_url);return;}
+                        const stars=Number(result.stars || 0);
+                        document.getElementById('material-result-stars').textContent=window.MATERI_CTX.publicLearning?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
+                        document.getElementById('material-result-title').textContent=result.completed && !window.MATERI_CTX.publicLearning?'Selamat, Level Tuntas!':'Materi Selesai!';
+                        document.getElementById('material-result-description').textContent=result.completed && !window.MATERI_CTX.publicLearning?`Progres tersimpan — ${stars} bintang!`:'Progres belajarmu berhasil disimpan.';
+                        const focus=window.configureLearningResult(modal,result,()=>location.reload(),true);
+                        modal.classList.remove('hidden');modal.classList.add('flex');focus.focus();
+                        busy=false;link.removeAttribute('aria-busy');
+                    }
                     catch(error){alert(error.message);busy=false;link.removeAttribute('aria-busy');}
                 });
             }

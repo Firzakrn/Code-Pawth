@@ -161,6 +161,16 @@
         <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-slate-500 flex-1">Diagram siswa diperiksa menggunakan acuan Guru. Solusi alternatif menunggu koreksi Guru.</p><a href="{{ $evaluationReturnUrl }}" class="rounded-full border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Kembali</a><button id="flow-check" type="button" class="rounded-full bg-blue-600 hover:bg-blue-700 px-6 py-3 text-white text-sm font-extrabold disabled:opacity-50">✓ Periksa Jawaban</button></div>
     </section>
 </div>
+<div id="flow-result-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="flow-result-title">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 max-h-[90vh] overflow-y-auto">
+        <img id="flow-result-mascot" src="{{ asset('images/mascot_happy.png') }}" alt="" class="w-24 h-24 mx-auto object-contain">
+        <div id="flow-result-stars" class="text-3xl text-amber-400"></div>
+        <h3 id="flow-result-title" class="text-xl font-extrabold text-slate-900"></h3>
+        <div id="flow-result-score" class="text-4xl font-extrabold text-blue-600"></div>
+        <p id="flow-result-description" class="text-sm text-slate-600"></p>
+        @include('materi.result-navigation', ['backUrl'=>$evaluationReturnUrl,'backLabel'=>$teacherEvaluation->visibility === 'public'?'Kembali ke Belajar Mandiri':'Kembali ke Peta Level'])
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -846,11 +856,21 @@
             resultBox.className='rounded-2xl border p-4 text-sm font-bold whitespace-pre-wrap '+(mode==='success'?'bg-emerald-50 text-emerald-800 border-emerald-200':mode==='error'?'bg-rose-50 text-rose-800 border-rose-200':'bg-blue-50 text-blue-800 border-blue-200');
             resultBox.textContent=message;
         }
+        function openFlowResult(result, preview = false){
+            const modal=byId('flow-result-modal'), stars=result.passed?Number(result.stars || 0):(result.score>=50?1:0);
+            byId('flow-result-mascot').src=result.passed ? @json(asset('images/mascot_happy.png')) : @json(asset('images/mascot_what.png'));
+            byId('flow-result-stars').textContent=result.pending?'':'★'.repeat(stars)+'☆'.repeat(3-stars);
+            byId('flow-result-title').textContent=result.pending?'Menunggu Koreksi Guru':result.passed?'Selamat, Kamu Lulus!':'Upss, Kamu Belum Lulus!';
+            byId('flow-result-score').textContent=result.pending?'—':`${result.score} / 100`;
+            byId('flow-result-description').textContent=preview?'Pratinjau guru — nilai tidak disimpan.':result.pending?'Diagram tersimpan. Guru akan memeriksa jawabanmu.':`Nilai ${result.score}/100 tersimpan.`+(result.passed && result.completed && !window.MATERI_CTX.publicLearning?` Level tuntas — ${stars} bintang!`:'');
+            const focus=window.configureLearningResult(modal,preview?{passed:result.passed,pending:false}:result,()=>location.reload());
+            modal.classList.remove('hidden');modal.classList.add('flex');focus.focus();
+        }
         checkButton.addEventListener('click', async () => {
             if(currentProblems.length){showResult('Perbaiki diagram dahulu:\n'+currentProblems.join('\n'),'error');return;}
             if(window.CLASS_LEARNING?.evaluationUrl){
                 checkButton.disabled=true;
-                try{const result=await window.CLASS_LEARNING.post(window.CLASS_LEARNING.evaluationUrl,{answers:{graph}});byId('flow-score').textContent=result.score ?? '—';byId('flow-progress').style.width='100%';byId('flow-counter').textContent='1 / 1';showResult(result.pending?'Diagram tersimpan, menunggu koreksi Guru.':`Nilai ${result.score}/100 tersimpan.`+(result.completed?` Level tuntas — ${result.stars} bintang!`:''),result.passed?'success':'info');}
+                try{const result=await window.CLASS_LEARNING.post(window.CLASS_LEARNING.evaluationUrl,{answers:{graph}});byId('flow-score').textContent=result.score ?? '—';byId('flow-progress').style.width='100%';byId('flow-counter').textContent='1 / 1';showResult(result.pending?'Diagram tersimpan, menunggu koreksi Guru.':`Nilai ${result.score}/100 tersimpan.`+(result.passed && result.completed && !window.MATERI_CTX.publicLearning?` Level tuntas — ${result.stars} bintang!`:''),result.passed?'success':'info');openFlowResult(result);}
                 catch(error){showResult(error.message,'error');}finally{checkButton.disabled=false;}return;
             }
             if(!answerDigest){showResult('Guru belum menyimpan kode acuan. Diagram dapat diuji, tetapi belum bisa dinilai.','info');return;}
@@ -867,6 +887,7 @@
                 byId('flow-progress').style.width='100%';
                 byId('flow-counter').textContent='1 / 1';
                 showResult(same ? 'Hebat! Kode jawaban sesuai acuan Guru. Skor 100/100 — '+(100>=passingScore?'Lulus':'Belum lulus')+'.' : 'Kode belum sama dengan acuan Guru. Skor pencocokan 0/100. Jika programmu menghasilkan solusi lain yang benar, mintalah Guru memeriksanya.',same?'success':'info');
+                openFlowResult({score:same?100:0,passed:same && 100>=passingScore,stars:same && 100>=passingScore?3:0},true);
             } catch(error){showResult('Pemeriksaan jawaban gagal. Coba lagi.','error');}
             finally{checkButton.disabled=false;}
         });
